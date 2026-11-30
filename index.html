@@ -152,7 +152,7 @@ details.chartblock summary{cursor:pointer;font-size:15.5px;list-style-position:i
 </head>
 <body>
 <header class="top">
-  <div><h1>Eleven | GTM operating model</h1><p class="sub">Q1 2027 to Q4 2031, by quarter. Built on Cristina’s final EFO Pricing Model (Nov 25, 2026). Hires step up on milestones. Prepared by Tim Douglas.</p></div>
+  <div><h1>Eleven | GTM operating model</h1><p class="sub">Q1 2027 to Q4 2031, by quarter. Built on Cristina’s EFO Pricing Model (Nov 30, 2026). Hires step up on milestones. Prepared by Tim Douglas.</p></div>
   <div class="presets" role="group" aria-label="Scenario presets" id="presets"></div>
 </header>
 <div class="layout">
@@ -178,44 +178,46 @@ const PRESETS = {
   real: { label:'Realistic',    byQ:[3,3,3,3, 8,8,8,8, 12,12,12,12, 14,14,14,15, 14,14,14,15] },
   agg:  { label:'Aggressive',   byQ:[4,4,4,4, 10,10,10,10, 15,15,15,15, 18,18,18,18, 18,18,18,18] }
 };
-const GROUPS = ['Management','Engineering','Product design','Overhead','G&A'];
+const GROUPS = ['Management','Engineering','Product design','Overhead'];
 const PEOPLE = [
   {id:'ceo',  grp:'Management', name:'CEO', annual:250000, ben:true},
   {id:'cto',  grp:'Management', name:'CTO', annual:250000, ben:true},
-  {id:'cro',  grp:'Management', name:'CRO (AE 1)', annual:200000, ben:true, cro:true, note:'Base salary. The CRO carries a quota as AE 1.'},
-  {id:'crov', grp:'Management', name:'CRO variable at plan', annual:0, ben:false, cro:true, note:'Zero in Cristina’s sheet. Enter variable pay at plan to see the effect.'},
-  {id:'ea',   grp:'Management', name:'Executive Assistant', annual:120000, ben:true},
-  {id:'eng',  grp:'Engineering', name:'Engineering', annual:1524655, ben:false, note:'Software development, as a team total.'},
-  {id:'uiux', grp:'Product design', name:'UI/UX Designer', annual:141300, ben:true},
-  {id:'comp', grp:'Overhead', name:'Compliance Officer', annual:110000, ben:false},
-  {id:'ctrl', grp:'G&A', name:'Controller', annual:120000, ben:false},
-  {id:'book', grp:'G&A', name:'Bookkeeper', annual:85000, ben:false}
+  {id:'cro',  grp:'Management', name:'CRO (AE 1)', annual:250000, ben:false, cro:true, note:'Cristina’s sheet leaves the CRO out of benefits. Tick to include.'},
+  {id:'crov', grp:'Management', name:'CRO variable at plan', annual:0, ben:false, cro:true, note:'Not in Cristina’s sheet. Enter variable pay at plan to see the effect.'},
+  {id:'cfo',  grp:'Management', name:'CFO', annual:0, ben:false, note:'Listed at $200K in Cristina’s sheet but not costed. Fractional CFO under discussion.'},
+  {id:'ea',   grp:'Management', name:'Executive Assistant', annual:138000, ben:true},
+  {id:'enge', grp:'Engineering', name:'Engineering, employed team', annual:400000, ben:true},
+  {id:'engc', grp:'Engineering', name:'Engineering, contractors', annual:545000, ben:false},
+  {id:'uiux', grp:'Product design', name:'UI/UX Designer', annual:150000, ben:true},
+  {id:'ctrl', grp:'Overhead', name:'Controller', annual:110000, ben:true},
+  {id:'book', grp:'Overhead', name:'Bookkeeper', annual:85000, ben:true}
 ];
 const ROLES = [
-  {id:'ae',   fn:'Sales', k:'head', hc:'ae',  name:'Account executives', annual:312000, note:'Staffed to quota against the next two quarters’ signings, net of what the CRO and partners close.'},
-  {id:'sdr',  fn:'Sales', k:'head', hc:'sdr', name:'SDRs', annual:108000},
-  {id:'se',   fn:'Sales', k:'head', hc:'se',  name:'Solutions engineers', annual:240000},
-  {id:'pm',   fn:'Sales', k:'head', hc:'pm',  name:'Partner manager', annual:216000},
-  {id:'ro',   fn:'Sales', k:'head', hc:'ro',  name:'RevOps', annual:168000},
+  {id:'ae',   fn:'Sales', k:'head', hc:'ae',  ben:true, name:'Account executives', annual:271304, note:'On-target earnings, commission at plan included. Staffed to quota against the next two quarters’ signings, net of what the CRO and partners close.'},
+  {id:'sdr',  fn:'Sales', k:'head', hc:'sdr', ben:true, name:'SDRs', annual:93913},
+  {id:'se',   fn:'Sales', k:'head', hc:'se',  ben:true, name:'Solutions engineers', annual:208696},
+  {id:'pm',   fn:'Sales', k:'head', hc:'pm',  ben:true, name:'Partner manager', annual:187826},
+  {id:'ro',   fn:'Sales', k:'head', hc:'ro',  ben:true, name:'RevOps', annual:146087},
   {id:'s0',   fn:'Sales', k:'fixed', name:'Existing sales, marketing and tools', annual:471744},
   {id:'ref',  fn:'Sales', k:'ref', name:'Partner referral fees'},
+  {id:'trv',  fn:'Sales', k:'travel', hcs:['ae','sdr','se','pm','ro','mf','mk','dg'], name:'Travel, tools and seats (sales and marketing, per person)', annual:12000},
   {id:'mf',   fn:'Marketing', k:'head', hc:'mf', name:'Fractional marketing (until the marketer is hired)', annual:120000},
-  {id:'mk',   fn:'Marketing', k:'head', hc:'mk', name:'Product and partner marketer', annual:192000},
-  {id:'dg',   fn:'Marketing', k:'head', hc:'dg', name:'Demand generation marketer', annual:168000},
+  {id:'mk',   fn:'Marketing', k:'head', hc:'mk', ben:true, name:'Product and partner marketer', annual:166957},
+  {id:'dg',   fn:'Marketing', k:'head', hc:'dg', ben:true, name:'Demand generation marketer', annual:146087},
   {id:'prog', fn:'Marketing', k:'prog', name:'Programs and events'},
-  {id:'cs0',  fn:'Customer success', k:'fixed', name:'Existing CS team', annual:319704},
+  {id:'cs0',  fn:'Customer success', k:'fixed', name:'Existing CS team', annual:278000},
   {id:'hcsf', fn:'Customer success', k:'head', hc:'hcsf', name:'Head of CS, fractional', annual:144000},
-  {id:'hcs',  fn:'Customer success', k:'head', hc:'hcs', name:'Head of CS, full time', annual:264000},
-  {id:'csm',  fn:'Customer success', k:'head', hc:'csm', name:'CSMs', annual:156000},
-  {id:'onbs', fn:'Customer success', k:'head', hc:'onb', name:'Onboarding specialists', annual:132000},
-  {id:'trv',  fn:'Customer success', k:'travel', name:'Travel, tools and seats (per GTM person)', annual:12000}
+  {id:'hcs',  fn:'Customer success', k:'head', hc:'hcs', name:'Head of CS, full time', annual:229565},
+  {id:'csm',  fn:'Customer success', k:'head', hc:'csm', name:'CSMs', annual:135652},
+  {id:'onbs', fn:'Customer success', k:'head', hc:'onb', name:'Onboarding specialists', annual:114783},
+  {id:'trvc', fn:'Customer success', k:'travel', hcs:['hcs','hcsf','csm','onb'], name:'Travel, tools and seats (CS, per person)', annual:12000}
 ];
 const DEFAULT = {
-  version:5, preset:'real',
+  version:6, preset:'real',
   sc:{ byQ: PRESETS.real.byQ.slice() },
-  px:{ lp:[55000,135000,190000], mix:[44,32,24], msPct:[15,30,50], msFloor:[7500,18000,60000], onb:20, churnQ:2.5, grow:15, fam0:1 },
-  cap:{ round:10000000, other:0, exitA:8, exitB:8.5, ownA:100, ownB:100, stake:25 },
-  cost:{ salGrow:5, ben:15, cogsGrow:20, tax:25, nolCap:80,
+  px:{ lp:[55000,135000,200000], mix:[47,29,24], msPct:[15,15,15], msFloor:[7500,18000,60000], onb:20, churnQ:2.5, grow:15, fam0:1 },
+  cap:{ round:10000000, other:0, post:40000000, exitA:8 },
+  cost:{ salGrow:5, ben:30, cogsGrow:20, tax:25, nolCap:80,
     cogs:{ 'Infrastructure':[88879.4,32870.5,32870.5,32870.5], 'Software':[46423.95,11903.35,11903.35,11903.35], 'Compliance':[59600,52600,0,0] } },
   people: JSON.parse(JSON.stringify(PEOPLE)),
   roles: JSON.parse(JSON.stringify(ROLES)),
@@ -252,9 +254,8 @@ function run(byQIn, stIn){
   const cogsG = {}; let cogs = z();
   Object.entries(cs.cogs).forEach(([key, a]) => { const v = z(); for (let q = 0; q < NQ; q++) v[q] = num(a[q % 4])*Math.pow(1 + num(cs.cogsGrow)/100, Math.floor(q/4)); cogsG[key] = v; cogs = cogs.map((x, q) => x + v[q]); });
   /* salaried lines grow with the annual salary increase */
-  const pc = {}; const benBase = z();
-  st.people.forEach(p => { const v = z(); for (let q = 0; q < NQ; q++) v[q] = num(p.annual)*Math.pow(1 + num(cs.salGrow)/100, Math.floor(q/4))/4; pc[p.id] = v; if (p.ben) v.forEach((x, q) => benBase[q] += x); });
-  const benefits = benBase.map(v => v*num(cs.ben)/100);
+  const pc = {}; const benBase = z(), benEngBase = z();
+  st.people.forEach(p => { const v = z(); for (let q = 0; q < NQ; q++) v[q] = num(p.annual)*Math.pow(1 + num(cs.salGrow)/100, Math.floor(q/4))/4; pc[p.id] = v; if (p.ben) v.forEach((x, q) => (p.grp === 'Engineering' ? benEngBase : benBase)[q] += x); });
   /* GTM hiring rules (the OpEx hiring plan) */
   const hc = {}; ['ae','sdr','se','pm','ro','mk','mf','dg','hcs','hcsf','csm','onb'].forEach(k => hc[k] = z());
   const perAE = Math.max(0.01, num(ru.quota)/Math.max(1, P));
@@ -273,22 +274,27 @@ function run(byQIn, stIn){
   const rc = {};
   st.roles.forEach(r => { const v = z();
     for (let q = 0; q < NQ; q++){
-      if (r.k === 'fixed') v[q] = num(r.annual)/4;
-      else if (r.k === 'head') v[q] = hc[r.hc][q]*num(r.annual)/4;
+      const gr = Math.pow(1 + num(cs.salGrow)/100, Math.floor(q/4));
+      if (r.k === 'fixed') v[q] = num(r.annual)*gr/4;
+      else if (r.k === 'head') v[q] = hc[r.hc][q]*num(r.annual)*gr/4;
       else if (r.k === 'ref') v[q] = newArr[q]*num(ru.refShare)/100*num(ru.refFee)/100;
       else if (r.k === 'prog') v[q] = Math.max(num(ru.progMin), newArr[q]*num(ru.progPct)/100);
-      else if (r.k === 'travel') v[q] = heads[q]*num(r.annual)/4;
+      else if (r.k === 'travel') v[q] = (r.hcs || Object.keys(hc)).reduce((t, k) => t + hc[k][q], 0)*num(r.annual)/4;
     } rc[r.id] = v; });
+  st.roles.forEach(r => { if (r.ben) rc[r.id].forEach((x, q) => benBase[q] += x); });
+  const benefits = benBase.map(v => v*num(cs.ben)/100), benEng = benEngBase.map(v => v*num(cs.ben)/100);
   const byFn = {Sales:z(), Marketing:z(), 'Customer success':z()};
   st.roles.forEach(r => rc[r.id].forEach((v, q) => byFn[r.fn][q] += v));
   const grp = {}; GROUPS.forEach(k => grp[k] = z());
   st.people.forEach(p => pc[p.id].forEach((v, q) => grp[p.grp][q] += v));
   const gtm = z().map((_, q) => byFn.Sales[q] + byFn.Marketing[q] + byFn['Customer success'][q]);
   const croPay = z().map((_, q) => st.people.filter(p => p.cro).reduce((s, p) => s + pc[p.id][q], 0));
-  const opMgmt = z().map((_, q) => grp.Management[q] + grp['Product design'][q] + grp.Overhead[q] + benefits[q] + gtm[q]);
-  const opEng = grp.Engineering, opGA = grp['G&A'];
-  const opex = z().map((_, q) => opMgmt[q] + opEng[q] + opGA[q]);
-  const gp = z().map((_, q) => rev[q] - cogs[q]);
+  /* Cristina's layout: Customer Success sits in cost of revenue; engineering (with its benefits) is R&D */
+  const csCost = byFn['Customer success'], cor = z().map((_, q) => cogs[q] + csCost[q]);
+  const opMgmt = z().map((_, q) => grp.Management[q] + grp['Product design'][q] + grp.Overhead[q] + benefits[q] + byFn.Sales[q] + byFn.Marketing[q]);
+  const opEng = z().map((_, q) => grp.Engineering[q] + benEng[q]), opGA = z();
+  const opex = z().map((_, q) => opMgmt[q] + opEng[q]);
+  const gp = z().map((_, q) => rev[q] - cor[q]);
   const ebitda = z().map((_, q) => gp[q] - opex[q]);
   const nol = z(), used = z(), tax = z(), ni = z(), cash = z(); const tr = num(cs.tax)/100, cap80 = num(cs.nolCap)/100;
   let bal = num(cap.round) + num(cap.other);
@@ -299,17 +305,17 @@ function run(byQIn, stIn){
   let out = -1; for (let q = 0; q < NQ; q++) if (cash[q] < 0){ out = q; break; }
   let pos = -1; for (let q = 0; q < NQ; q++){ if (ebitda.slice(q).every(v => v >= 0)){ pos = q; break; } }
   /* returns: XIRR from Q1 2027 to Q4 2031 (1,736 days) */
-  const T = 1736/365, inv = num(cap.round);
-  const ret = (mult, own) => { const proceeds = mult*arr[NQ-1]*own, left = cash[NQ-1]*own, moic = inv ? (proceeds + left)/inv : 0; return {proceeds, left, moic, irr: moic > 0 ? Math.pow(moic, 1/T) - 1 : -1}; };
-  const retA = ret(num(cap.exitA), num(cap.ownA)/100), retB = ret(num(cap.exitB), num(cap.ownB)/100), retS = ret(num(cap.exitB), num(cap.stake)/100);
-  return {H:NQ, P, MS, onb, c, g, F0, sign, famBeg, lost, fam, lic0, licN, platArr, onbRev, licRev, msRev, msArr, arr, rev, newArr, newArrT, cogsG, cogs, pc, benefits, hc, heads, rc, byFn, grp, gtm, croPay,
+  const T = 1736/365, inv = num(cap.post), e31 = ebitda.slice(16).reduce((a, b) => a + b, 0);
+  const ret = mult => { const proceeds = mult*arr[NQ-1], left = cash[NQ-1], moic = inv ? (proceeds + left)/inv : 0; return {proceeds, left, moic, irr: moic > 0 ? Math.pow(moic, 1/T) - 1 : -1, evEbitda: e31 > 0 ? proceeds/e31 : 0}; };
+  const retA = ret(num(cap.exitA)), retB = retA, retS = retA;
+  return {H:NQ, P, MS, onb, c, g, F0, sign, famBeg, lost, fam, lic0, licN, platArr, onbRev, licRev, msRev, msArr, arr, rev, newArr, newArrT, cogsG, cogs, csCost, cor, pc, benefits, benEng, hc, heads, rc, byFn, grp, gtm, croPay,
     opMgmt, opEng, opGA, opex, gp, ebitda, tax, ni, cash, low, out, pos, retA, retB, retS};
 }
 
 const clone = o => JSON.parse(JSON.stringify(o));
 function migrate(s){
   const d = clone(DEFAULT); if (!s || typeof s !== 'object') return d;
-  if (s.version !== 5){ if (s.cur) d.cur = Object.assign(d.cur, s.cur); if (s.tgt) d.tgt = Object.assign(d.tgt, s.tgt); return d; }
+  if (s.version !== 6){ if (s.cur) d.cur = Object.assign(d.cur, s.cur); if (s.tgt) d.tgt = Object.assign(d.tgt, s.tgt); return d; }
   const o = Object.assign(d, s);
   ['px','cap','cost','rules','cur','tgt'].forEach(k => o[k] = Object.assign(clone(DEFAULT[k]), s[k] || {}));
   o.cost.cogs = Object.assign(clone(DEFAULT.cost.cogs), (s.cost || {}).cogs || {});
@@ -318,7 +324,7 @@ function migrate(s){
   o.actuals = s.actuals || {}; return o;
 }
 let state = clone(DEFAULT);
-try { const s = localStorage.getItem('eleven-gtm-model-v5'); if (s) state = migrate(JSON.parse(s)); } catch (e) {}
+try { const s = localStorage.getItem('eleven-gtm-model-v6'); if (s) state = migrate(JSON.parse(s)); } catch (e) {}
 
 /* ===== helpers ===== */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -337,7 +343,7 @@ const SY = (a, y) => sum(a, y.f, y.t);
 let dbRef = null, writing = false, pending = false, saveTimer = null, dirty = false;
 function setSave(t){ const el = document.getElementById('saveNote'); if (el) el.textContent = t; }
 function scheduleSave(){
-  dirty = true; try { localStorage.setItem('eleven-gtm-model-v5', JSON.stringify(state)); } catch (e) {}
+  dirty = true; try { localStorage.setItem('eleven-gtm-model-v6', JSON.stringify(state)); } catch (e) {}
   if (!dbRef){ setSave('Saved on this device'); return; }
   setSave('Saving…'); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 800);
 }
@@ -346,7 +352,7 @@ async function flush(){ if (!dbRef) return; if (writing){ pending = true; return
   writing = false; if (pending){ pending = false; flush(); } }
 (async () => {
   if (!window.claude || typeof window.claude.use !== 'function') return;
-  try { const db = await window.claude.use('db'); if (!db) return; const ref = db.doc('plan/v5');
+  try { const db = await window.claude.use('db'); if (!db) return; const ref = db.doc('plan/v6');
     const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]); dbRef = ref;
     if (snap.exists && !dirty){ state = migrate(snap.data()); renderAll(); setSave('Saved'); }
     else if (dirty) flush(); else setSave('Saved');
@@ -420,7 +426,7 @@ function renderAside(){
     <span></span><span class="tna">Q1</span><span class="tna">Q2</span><span class="tna">Q3</span><span class="tna">Q4</span><span class="tna">Year</span>
     ${YRS.map(y => `<span>${y.label}</span>${[0,1,2,3].map(k => inp('sc.byQ.' + (y.f + k), s.byQ[y.f + k], 'number', 'step="1" min="0" style="padding:4px" aria-label="New families ' + qLong(y.f + k) + '"')).join('')}<b data-yr="${y.y}"></b>`).join('')}
   </div>
-  <div class="hint" style="margin:-4px 0 12px">Realistic is Cristina’s final plan: 12, 32, 48, 57 and 57 a year.</div>
+  <div class="hint" style="margin:-4px 0 12px">Realistic is Cristina’s plan: 12, 32, 48, 57 and 57 a year.</div>
   ${field('px.fam0', 'Families live at start', 'Rafferty.', '70px')}
 
   <h2>Pricing</h2>
@@ -469,10 +475,8 @@ function renderAside(){
   ${fieldAmt('rules.progMin', 'Programs minimum a quarter')}
 
   <h2>Returns</h2>
-  ${field('cap.exitA', 'Exit multiple, returns case (x ARR)', '', '70px')}
-  ${field('cap.exitB', 'Exit multiple, investor case (x ARR)', '', '70px')}
-  ${field('cap.ownA', 'Ownership in both cases, %', 'Cristina’s sheet uses 100%: the whole company’s value against the round.', '70px')}
-  ${field('cap.stake', 'Round’s ownership, %', '$10M at $40M post is 25%.', '70px')}
+  ${fieldAmt('cap.post', 'Post-money value (capital invested for returns)', '$10M for 25% of the company at $40M post.')}
+  ${field('cap.exitA', 'Exit multiple (x ARR)', '', '70px')}
   <p class="sm" style="margin-top:18px" id="saveNote">Saved on this device</p>`;
 }
 
@@ -492,9 +496,9 @@ function renderMain(){
   <div class="chartblock"><h3>Year by year</h3><p>Calendar years, as in Cristina’s Dashboard tab.</p><div class="scroll plan" data-out="annual"></div></div>
   <div class="chartblock"><h3>Where ARR growth comes from</h3><p>Each year starts from the prior year’s ARR (license plus managed services), adds new families and growth from existing families, and loses churn.</p><div data-out="arrBridge"></div></div>
   <div class="chartblock"><h3>Three cases</h3><p>Same team, pricing and cost rules; each case changes only the families signed a quarter, as in Cristina’s scenario selector.</p><div data-out="casesChart"></div><div class="scroll" style="margin-top:10px" data-out="cases"></div></div>
-  <div class="chartblock"><h3>Returns at exit, Q4 2031</h3><p>Exit value is the multiple times total ARR, plus the cash left in the company. Cristina’s two cases count 100% of the company; the last row is the round’s share.</p><div class="scroll" data-out="returns"></div></div>
+  <div class="chartblock"><h3>Returns at exit, Q4 2031</h3><p>Exit value is the multiple times total ARR, plus the cash left in the company, against the post-money value.</p><div class="scroll" data-out="returns"></div></div>
   <div class="chartblock"><h3>Where the round goes</h3><p>Gross spend from Q1 2027 to the cash low point, by function. Revenue covers the difference between it and the round.</p><div class="scroll" data-out="uof"></div></div>
-  <div class="foot">Mechanics model, not a forecast. Mirrors Cristina’s EFO Pricing Model (final, agreed with Austin and Jeff on Nov 25, 2026) and matches it to the dollar at starting values. Families churn at the quarterly rate from the quarter after signing. Each family’s license starts at the weighted price and grows by the annual rate on each signing anniversary. Managed services (Customer Success packs) apply to new families only, at the weighted pack price, and grow with the license. Onboarding is one time, in the signing quarter. Revenue is license and managed services ARR over 4, plus onboarding. Cash moves with net income. Taxes apply after loss carryforwards, capped at a share of profit.</div>`;
+  <div class="foot">Mechanics model, not a forecast. Mirrors Cristina’s EFO Pricing Model (Nov 30, 2026 version, after Chad’s review) and matches it to the dollar at starting values. Families churn at the quarterly rate from the quarter after signing. Each family’s license starts at the weighted price and grows by the annual rate on each signing anniversary. Managed services (Customer Success packs) apply to new families only, at the weighted pack price, and grow with the license. Onboarding is one time, in the signing quarter. Revenue is license and managed services ARR over 4, plus onboarding. Customer Success sits in cost of revenue; engineering is R&D. Benefits apply to the salaried lines ticked. Cash moves with net income. Taxes apply after loss carryforwards, capped at a share of profit.</div>`;
   else if (tab === 'pl') body = `
   <h2 class="sec">P&amp;L by quarter</h2><p class="lead">20 quarters to Q4 2031. Families, ARR and cash are at quarter end; everything else is the quarter’s total.</p>
   <div class="chartblock"><h3>Revenue, cost and cash by quarter</h3><p>Left bar: revenue. Right bar: COGS and operating cost by function. The line is cash at quarter end.</p><div data-out="qChart"></div></div>
@@ -502,7 +506,7 @@ function renderMain(){
   <div class="btns"><button data-act="csv">Download quarterly CSV</button><button class="ghost" data-act="backup">Download backup</button><button class="ghost" data-act="restore">Restore from backup</button><button class="ghost" data-act="reset">Reset to Cristina’s plan</button></div>`;
   else if (tab === 'team') body = `
   <h2 class="sec">Team and pay</h2>
-  <p class="lead">Every salaried line and GTM role, with its 2027 annual cost. Management, engineering and overhead pay grow by the salary increase each year; GTM role costs are held flat, as in Cristina’s sheet. Tick Benefits to load a line with benefits.</p>
+  <p class="lead">Every salaried line and GTM role, with its 2027 annual cost. Every pay line grows by the salary increase each year, as in Cristina’s sheet. Tick Benefits to load a salaried line with benefits; fractional roles, contractors and tools carry none.</p>
   <div class="chartblock"><h3>Management and salaried pay</h3><div class="scroll teamtab" data-out="people"></div><div data-out="paySens"></div></div>
   <div class="chartblock"><h3>GTM roles and triggers</h3><p>Starts are for the signing ramp in the sidebar. Thresholds are in the sidebar under Hiring rules.</p><div class="scroll teamtab" data-out="roles"></div></div>
   <div class="chartblock"><h3>GTM team at year end</h3><p>New and fractional GTM roles, as counted in Cristina’s OpEx tab. Not counted: the CRO, the existing CS team and BDR.</p><div class="scroll" data-out="teamYE"></div><div style="margin-top:14px" data-out="teamChart"></div></div>
@@ -530,10 +534,10 @@ OUT.priceNote = R => `Weighted license ${full(R.P)} and managed services pack ${
 const plLines = R => [
   ['New families signed', R.sign, 'n'], ['Families live', R.fam, 'ns'], ['License ARR', R.platArr, 'end'], ['Managed services ARR', R.msArr, 'end'], ['Total ARR', R.arr, 'endt'],
   ['License revenue', R.licRev], ['Managed services revenue', R.msRev], ['Onboarding fees', R.onbRev], ['Total revenue', R.rev, 'tot'],
-  ...Object.keys(R.cogsG).map(k => ['COGS: ' + k.toLowerCase(), R.cogsG[k]]), ['Gross profit', R.gp, 'tot'],
-  ['Management pay', R.grp.Management], ['Sales', R.byFn.Sales], ['Marketing', R.byFn.Marketing], ['Customer success', R.byFn['Customer success']],
-  ['UI/UX design', R.grp['Product design']], ['Compliance officer and benefits', R.grp.Overhead.map((v, q) => v + R.benefits[q])],
-  ['Management, sales, marketing, CS and overhead', R.opMgmt, 'sub'], ['Software development (engineering)', R.opEng], ['G&A', R.opGA], ['Total operating expenses', R.opex, 'tot'],
+  ...Object.keys(R.cogsG).map(k => ['COGS: ' + k.toLowerCase(), R.cogsG[k]]), ['Customer Success (cost of revenue)', R.csCost], ['Total cost of revenue', R.cor, 'sub'], ['Gross profit', R.gp, 'tot'],
+  ['Management pay', R.grp.Management], ['Sales', R.byFn.Sales], ['Marketing', R.byFn.Marketing],
+  ['UI/UX design', R.grp['Product design']], ['Controller and bookkeeper', R.grp.Overhead], ['Benefits (excluding engineering)', R.benefits],
+  ['Management, sales, marketing and overhead', R.opMgmt, 'sub'], ['R&D: engineering (incl. benefits)', R.opEng], ['Total operating expenses', R.opex, 'tot'],
   ['EBITDA', R.ebitda, 'tot'], ['Taxes', R.tax], ['Net income', R.ni, 'tot'], ['Cash, end of period', R.cash, 'endt']];
 const isStock = t => t === 'ns' || t === 'end' || t === 'endt';
 OUT.annual = R => `<table><thead><tr><th>${state.preset ? PRESETS[state.preset].label + ' case' : 'Custom case'}</th>${YRS.map(y => `<th class="num">${y.label}</th>`).join('')}</tr></thead><tbody>
@@ -574,14 +578,13 @@ OUT.casesChart = () => { const rs = Object.entries(PRESETS).map(([k, p]) => ({na
 OUT.cases = () => { const rs = Object.entries(PRESETS).map(([k, p]) => [p.label, run(p.byQ)]);
   return `<table><thead><tr><th>Case</th><th class="num">New families, 5 years</th><th class="num">ARR, 2031</th><th class="num">Revenue, 2031</th><th class="num">EBITDA, 2031</th><th class="num">Lowest cash</th><th>Lowest in</th><th>EBITDA positive from</th><th class="num">Cash, 2031</th></tr></thead><tbody>
   ${rs.map(([l, R]) => `<tr><td>${l}</td><td class="num">${sum(R.sign)}</td><td class="num">${money(R.arr[19])}</td><td class="num">${money(SY(R.rev, YRS[4]))}</td><td class="num">${money(SY(R.ebitda, YRS[4]))}</td><td class="num ${R.cash[R.low] < 0 ? 'gap' : ''}">${money(R.cash[R.low])}</td><td>${qLong(R.low)}</td><td>${R.pos < 0 ? 'Not by Q4 2031' : qLong(R.pos)}</td><td class="num">${money(R.cash[19])}</td></tr>`).join('')}</tbody></table>`; };
-OUT.returns = R => { const row = (n, r, m, own) => `<tr><td>${n}</td><td class="num">${m}x</td><td class="num">${own}%</td><td class="num">${money(r.proceeds)}</td><td class="num">${money(r.left)}</td><td class="num">${money(r.proceeds + r.left)}</td><td class="num"><b>${r.moic.toFixed(1)}x</b></td><td class="num"><b>${Math.round(r.irr*100)}%</b></td></tr>`;
-  return `<table><thead><tr><th>Case</th><th class="num">Multiple</th><th class="num">Ownership</th><th class="num">Exit value</th><th class="num">Cash at exit</th><th class="num">Total</th><th class="num">MOIC</th><th class="num">IRR</th></tr></thead><tbody>
-  ${row('Returns case (Cristina)', R.retA, num(state.cap.exitA), num(state.cap.ownA))}${row('Investor case (Cristina)', R.retB, num(state.cap.exitB), num(state.cap.ownA))}
-  <tr class="tot">${row('The round’s share', R.retS, num(state.cap.exitB), num(state.cap.stake)).slice(4)}
-  <tr><td colspan="8" class="sm" style="white-space:normal">On ${money(num(state.cap.round))} invested in Q1 2027, returned in Q4 2031. The first two rows count the whole company’s value against the round, so they overstate what the round earns. Use the last row with investors. No dilution from later rounds or the option pool.</td></tr></tbody></table>`; };
+OUT.returns = R => { const r = R.retA;
+  return `<table><thead><tr><th>Exit at Q4 2031</th><th class="num">Multiple</th><th class="num">Exit value</th><th class="num">Cash at exit</th><th class="num">Total</th><th class="num">Capital invested</th><th class="num">MOIC</th><th class="num">IRR</th><th class="num">Exit value / 2031 EBITDA</th></tr></thead><tbody>
+  <tr class="tot"><td>Returns</td><td class="num">${num(state.cap.exitA)}x ARR</td><td class="num">${money(r.proceeds)}</td><td class="num">${money(r.left)}</td><td class="num">${money(r.proceeds + r.left)}</td><td class="num">${money(num(state.cap.post))}</td><td class="num"><b>${r.moic.toFixed(1)}x</b></td><td class="num"><b>${Math.round(r.irr*100)}%</b></td><td class="num">${r.evEbitda ? r.evEbitda.toFixed(1) + 'x' : 'n/a'}</td></tr>
+  <tr><td colspan="9" class="sm" style="white-space:normal">The whole company’s value against the ${money(num(state.cap.post))} post-money value, so the round’s 25% stake earns the same multiple. Invested Q1 2027, returned Q4 2031. No dilution from later rounds or the option pool.</td></tr></tbody></table>`; };
 OUT.uof = R => { const e = R.low, S = a => sum(a, 0, e);
   const lines = [['Product (engineering, design, COGS)', S(R.opEng) + S(R.grp['Product design']) + S(R.cogs)], ['Sales and marketing (incl. CRO)', S(R.byFn.Sales) + S(R.byFn.Marketing) + S(R.croPay)], ['Customer success', S(R.byFn['Customer success'])],
-    ['Management (CEO, CTO, EA)', S(R.grp.Management) - S(R.croPay)], ['Overhead, benefits and G&A', S(R.grp.Overhead) + S(R.benefits) + S(R.opGA)]];
+    ['Management (CEO, CTO, EA)', S(R.grp.Management) - S(R.croPay)], ['Overhead and benefits', S(R.grp.Overhead) + S(R.benefits)]];
   const tot = lines.reduce((s, l) => s + l[1], 0), rd = num(state.cap.round);
   return `<table><thead><tr><th>Q1 2027 to ${qLong(e)}</th><th class="num">Spend</th><th class="num">Share</th><th class="num">Of the round</th></tr></thead><tbody>${lines.map(([n, v]) => `<tr><td>${n}</td><td class="num">${money(v)}</td><td class="num">${Math.round(v/tot*100)}%</td><td class="num">${money(v/tot*rd)}</td></tr>`).join('')}
   <tr class="tot"><td>Total</td><td class="num">${money(tot)}</td><td class="num">100%</td><td class="num">${money(rd)}</td></tr></tbody></table>`; };
@@ -611,7 +614,7 @@ OUT.people = R => { const ben = num(state.cost.ben)/100;
   let h = `<table><thead><tr><th>Group</th><th>Line</th><th class="num">2027 annual</th><th>Benefits</th>${YRS.map(y => `<th class="num">${y.label}</th>`).join('')}</tr></thead><tbody>`;
   state.people.forEach((p, i) => { h += `<tr><td>${esc(p.grp)}</td><td>${esc(p.name)}${p.note ? `<div class="hint">${esc(p.note)}</div>` : ''}</td><td class="num">${amt(`people.${i}.annual`, p.name + ' annual cost')}</td>
     <td style="text-align:center"><input type="checkbox" data-k="people.${i}.ben" ${p.ben ? 'checked' : ''} aria-label="${esc(p.name)} carries benefits"></td>${YRS.map(y => `<td class="num">${money(SY(R.pc[p.id], y)*(1 + (p.ben ? ben : 0)))}</td>`).join('')}</tr>`; });
-  const all = YRS.map(y => state.people.reduce((s, p) => s + SY(R.pc[p.id], y), 0) + SY(R.benefits, y));
+  const all = YRS.map(y => state.people.reduce((s, p) => s + SY(R.pc[p.id], y)*(1 + (p.ben ? ben : 0)), 0));
   const mg = YRS.map(y => SY(R.grp.Management, y) + state.people.filter(p => p.grp === 'Management' && p.ben).reduce((s, p) => s + SY(R.pc[p.id], y)*ben, 0));
   h += `<tr class="tot"><td colspan="4">Management with benefits</td>${mg.map(v => `<td class="num">${money(v)}</td>`).join('')}</tr>`;
   h += `<tr class="tot"><td colspan="4">All salaried lines with benefits</td>${all.map(v => `<td class="num">${money(v)}</td>`).join('')}</tr>`;
@@ -632,14 +635,14 @@ let _R = null; const R_ = () => _R || run();
 function ruleText(r){ if (r.k === 'fixed') return 'From the start'; if (r.k === 'ref') return `${num(state.rules.refShare)}% of new license ARR × ${num(state.rules.refFee)}% fee`;
   if (r.k === 'prog') return `${num(state.rules.progPct)}% of new license ARR, at least ${money(num(state.rules.progMin))} a quarter`; if (r.k === 'travel') return 'Per GTM person a year'; return RULE[r.hc] ? RULE[r.hc]() : ''; }
 OUT.roles = R => { _R = R;
-  let h = `<table><thead><tr><th>Function</th><th>Role or line</th><th class="num">Annual cost</th><th>Starts when</th><th>Starts</th>${YRS.map(y => `<th class="num">${y.label}</th>`).join('')}</tr></thead><tbody>`;
+  let h = `<table><thead><tr><th>Function</th><th>Role or line</th><th class="num">Annual cost</th><th>Benefits</th><th>Starts when</th><th>Starts</th>${YRS.map(y => `<th class="num">${y.label}</th>`).join('')}</tr></thead><tbody>`;
   ['Sales','Marketing','Customer success'].forEach(f => { state.roles.forEach((r, i) => { if (r.fn !== f) return;
     const st = r.k === 'head' ? R.hc[r.hc].findIndex(v => v > 0) : 0; const costed = ['fixed','head','travel'].includes(r.k);
     h += `<tr><td>${f}</td><td>${esc(r.name)}${r.note ? `<div class="hint">${esc(r.note)}</div>` : ''}</td><td class="num">${costed ? amt(`roles.${i}.annual`, r.name + ' annual cost') : '<span class="tna">variable</span>'}</td>
-      <td class="sm" style="white-space:normal;min-width:200px">${esc(ruleText(r))}</td><td>${st < 0 ? '<span class="tna">Not by Q4 2031</span>' : st === 0 ? 'Q1 2027' : qLong(st)}</td>${YRS.map(y => `<td class="num">${money(SY(R.rc[r.id], y))}</td>`).join('')}</tr>`; });
-    h += `<tr class="tot"><td colspan="5"><b>${f} total</b></td>${YRS.map(y => `<td class="num"><b>${money(SY(R.byFn[f], y))}</b></td>`).join('')}</tr>`; });
-  h += `<tr class="tot"><td colspan="5"><b>Total GTM cost, excluding the CRO</b></td>${YRS.map(y => `<td class="num"><b>${money(SY(R.gtm, y))}</b></td>`).join('')}</tr>`;
-  h += `<tr><td colspan="5">Sales and marketing incl. CRO, per $1 of new ARR (license plus managed services)</td>${YRS.map(y => `<td class="num">$${((SY(R.byFn.Sales, y) + SY(R.byFn.Marketing, y) + SY(R.croPay, y))/Math.max(1, SY(R.newArrT, y))).toFixed(2)}</td>`).join('')}</tr>`;
+      <td style="text-align:center">${costed && r.k !== 'travel' ? `<input type="checkbox" data-k="roles.${i}.ben" ${r.ben ? 'checked' : ''} aria-label="${esc(r.name)} carries benefits">` : ''}</td><td class="sm" style="white-space:normal;min-width:200px">${esc(ruleText(r))}</td><td>${st < 0 ? '<span class="tna">Not by Q4 2031</span>' : st === 0 ? 'Q1 2027' : qLong(st)}</td>${YRS.map(y => `<td class="num">${money(SY(R.rc[r.id], y))}</td>`).join('')}</tr>`; });
+    h += `<tr class="tot"><td colspan="6"><b>${f} total${f === 'Customer success' ? ' (cost of revenue)' : ''}</b></td>${YRS.map(y => `<td class="num"><b>${money(SY(R.byFn[f], y))}</b></td>`).join('')}</tr>`; });
+  h += `<tr class="tot"><td colspan="6"><b>Total GTM cost, excluding the CRO and benefits</b></td>${YRS.map(y => `<td class="num"><b>${money(SY(R.gtm, y))}</b></td>`).join('')}</tr>`;
+  h += `<tr><td colspan="6">Sales and marketing incl. CRO, per $1 of new ARR (license plus managed services)</td>${YRS.map(y => `<td class="num">$${((SY(R.byFn.Sales, y) + SY(R.byFn.Marketing, y) + SY(R.croPay, y))/Math.max(1, SY(R.newArrT, y))).toFixed(2)}</td>`).join('')}</tr>`;
   return h + '</tbody></table>'; };
 const TEAM = [['AEs', ['ae']], ['SDRs and SEs', ['sdr','se']], ['Partner manager and RevOps', ['pm','ro']], ['Marketing', ['mf','mk','dg']], ['Head of CS', ['hcs','hcsf']], ['CSMs and onboarding', ['csm','onb']]];
 const TEAMCOL = {'AEs':'#EE9D4E','SDRs and SEs':'#F6C99A','Partner manager and RevOps':'#1175B6','Marketing':'#B48CF2','Head of CS':'#1ED760','CSMs and onboarding':'#7FE3A4'};
@@ -701,7 +704,7 @@ const METRICS = [
   {k:'nrr', name:'Net revenue retention', f:'pct', dir:1, in:'num', bmt:'105% median at $50K to $100K ACV; over 110% for a Series A', bm:v => v >= 110 ? 'g' : v >= 100 ? 'a' : 'r', note:'Retention times growth per family (5% price plus cross-sell and upgrades).'},
   {k:'golive', name:'Signing to go-live (Level 1)', f:'days', dir:-1, in:'num', bmt:'Target 60 days', note:'The Data Collection Hub and Plaid keep this short.'},
   {sec:'Unit economics and efficiency'},
-  {k:'gm', name:'Gross margin', f:'pct', dir:1, drv:true, bmt:'70% to 80%; over 70% for a Series A', bm:v => v >= 70 ? 'g' : v >= 60 ? 'a' : 'r', note:'COGS is hosting, software and compliance. Customer Success, which delivers managed services, sits in OpEx.'},
+  {k:'gm', name:'Gross margin', f:'pct', dir:1, drv:true, bmt:'70% to 80%; over 70% for a Series A', bm:v => v >= 70 ? 'g' : v >= 60 ? 'a' : 'r', note:'Cost of revenue is hosting, software, compliance and the Customer Success team that delivers onboarding and managed services.'},
   {k:'cac', name:'CAC, fully loaded', f:'usd', dir:-1, drv:true, bmt:'Judge against ACV through payback and LTV:CAC', note:'Sales, marketing and CRO pay over new families.'},
   {k:'ltv', name:'5-year LTV', f:'usd', dir:1, drv:true, bmt:'Five years of gross profit with retention and growth', note:'No value counted beyond year five.'},
   {k:'ltvcac', name:'LTV:CAC', f:'x', dir:1, drv:true, bmt:'Over 3x', bm:v => v >= 3 ? 'g' : v >= 1.5 ? 'a' : 'r', note:''},
@@ -788,7 +791,7 @@ function refresh(){
       [money(R.arr[19]), 'ARR, Dec 2031'],
       [money(R.arr[3]), `ARR, Dec 2027, ${R.fam[3].toFixed(0)} families`],
       [money(SY(R.ebitda, YRS[4])), `EBITDA 2031, ${Math.round(SY(R.ebitda, YRS[4])/SY(R.rev, YRS[4])*100)}% margin`],
-      [R.retS.moic.toFixed(1) + 'x', `The round’s MOIC (${num(state.cap.stake)}% at ${num(state.cap.exitB)}x ARR)`]
+      [R.retA.moic.toFixed(1) + 'x', `MOIC on ${money(num(state.cap.post))} post, ${Math.round(R.retA.irr*100)}% IRR at ${num(state.cap.exitA)}x ARR`]
     ].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
     el('ch-cash').innerHTML = chart([{name:'Cash balance', vals:R.cash, color:'var(--btn)'}, {name:'ARR', vals:R.arr, color:'var(--greenl)', dash:true}], {fmt:money, label:'Cash balance and ARR by quarter', marks:marks(R)});
   }
@@ -846,7 +849,7 @@ document.addEventListener('click', e => {
   else if (a === 'csv') offerFile('eleven-operating-plan-by-quarter.csv', csv());
   else if (a === 'backup') offerFile('eleven-operating-model-backup.json', JSON.stringify(state, null, 2));
   else if (a === 'restore') document.getElementById('restoreFile').click();
-  else if (a === 'reset') ask('Reset every input to Cristina’s final plan? Download a backup first if you want to keep this version.', () => { const keep = {cur:state.cur, tgt:state.tgt, baseline:state.baseline, actuals:state.actuals}; state = Object.assign(clone(DEFAULT), keep); done(); });
+  else if (a === 'reset') ask('Reset every input to Cristina’s plan? Download a backup first if you want to keep this version.', () => { const keep = {cur:state.cur, tgt:state.tgt, baseline:state.baseline, actuals:state.actuals}; state = Object.assign(clone(DEFAULT), keep); done(); });
 });
 document.getElementById('restoreFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return;
   try { state = migrate(JSON.parse(await f.text())); scheduleSave(); renderAll(); } catch (err) { document.getElementById('copyTitle').textContent = 'That file isn’t a backup from this model'; document.getElementById('copyText').value = 'Choose the JSON file from Download backup.'; document.getElementById('copyDlg').showModal(); }
