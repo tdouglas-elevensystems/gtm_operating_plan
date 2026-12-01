@@ -225,6 +225,10 @@ const DEFAULT = {
   cur:{ asOf:'Nov 2026', fam:1, arr:56000, sign:'', win:'', cycle:'', cover:'', partnerShare:100, partners:'', grr:'', golive:'', netNew:56000, cash:'',
     lead:25000, cs:26642, mkt:10000, sales:39312, rd:149966, cogs:23062, ga:37733 },
   tgt:{ win:25, cycle:3, cover:3, partners:5, golive:60 },
+  draft:{ on:false, engCost:180000,
+    eng:[{arr:5000000, n:4}, {arr:10000000, n:4}, {arr:15000000, n:4}, {arr:20000000, n:4}],
+    ga:[{name:'Legal and insurance', arr:5000000, annual:150000, ben:false}, {name:'CFO, full time', arr:10000000, annual:300000, ben:true},
+        {name:'HR lead', arr:10000000, annual:150000, ben:true}, {name:'Finance and admin', arr:20000000, annual:200000, ben:true}] },
   checkpoint:7, baseline:null, actuals:{}
 };
 
@@ -289,11 +293,19 @@ function run(byQIn, stIn){
   st.people.forEach(p => pc[p.id].forEach((v, q) => grp[p.grp][q] += v));
   const gtm = z().map((_, q) => byFn.Sales[q] + byFn.Marketing[q] + byFn['Customer success'][q]);
   const croPay = z().map((_, q) => st.people.filter(p => p.cro).reduce((s, p) => s + pc[p.id][q], 0));
+  /* draft R&D and G&A hires on total ARR milestones (latched); applied only when switched on */
+  const dr = st.draft || {eng:[], ga:[]}, bf = num(cs.ben)/100;
+  const engAdd = z(), rdPot = z(), gaPot = z(), gaOn = (dr.ga || []).map(() => z());
+  for (let q = 0; q < NQ; q++){ const gr = Math.pow(1 + num(cs.salGrow)/100, Math.floor(q/4));
+    engAdd[q] = Math.max(q ? engAdd[q-1] : 0, (dr.eng || []).filter(e => arr[q] >= num(e.arr)).reduce((t, e) => t + num(e.n), 0));
+    rdPot[q] = engAdd[q]*num(dr.engCost)*(1 + bf)*gr/4;
+    (dr.ga || []).forEach((it, j) => { gaOn[j][q] = Math.max(q ? gaOn[j][q-1] : 0, arr[q] >= num(it.arr) ? 1 : 0); gaPot[q] += gaOn[j][q]*num(it.annual)*(it.ben ? 1 + bf : 1)*gr/4; }); }
+  const rdAdd = dr.on ? rdPot : z(), gaAdd = dr.on ? gaPot : z();
   /* Cristina's layout: Customer Success sits in cost of revenue; engineering (with its benefits) is R&D */
   const csCost = byFn['Customer success'], cor = z().map((_, q) => cogs[q] + csCost[q]);
   const opMgmt = z().map((_, q) => grp.Management[q] + grp['Product design'][q] + grp.Overhead[q] + benefits[q] + byFn.Sales[q] + byFn.Marketing[q]);
-  const opEng = z().map((_, q) => grp.Engineering[q] + benEng[q]), opGA = z();
-  const opex = z().map((_, q) => opMgmt[q] + opEng[q]);
+  const opEng = z().map((_, q) => grp.Engineering[q] + benEng[q] + rdAdd[q]), opGA = gaAdd;
+  const opex = z().map((_, q) => opMgmt[q] + opEng[q] + gaAdd[q]);
   const gp = z().map((_, q) => rev[q] - cor[q]);
   const ebitda = z().map((_, q) => gp[q] - opex[q]);
   const nol = z(), used = z(), tax = z(), ni = z(), cash = z(); const tr = num(cs.tax)/100, cap80 = num(cs.nolCap)/100;
@@ -308,7 +320,7 @@ function run(byQIn, stIn){
   const T = 1736/365, inv = num(cap.post), e31 = ebitda.slice(16).reduce((a, b) => a + b, 0);
   const ret = mult => { const proceeds = mult*arr[NQ-1], left = cash[NQ-1], moic = inv ? (proceeds + left)/inv : 0; return {proceeds, left, moic, irr: moic > 0 ? Math.pow(moic, 1/T) - 1 : -1, evEbitda: e31 > 0 ? proceeds/e31 : 0}; };
   const retA = ret(num(cap.exitA)), retB = retA, retS = retA;
-  return {H:NQ, P, MS, onb, c, g, F0, sign, famBeg, lost, fam, lic0, licN, platArr, onbRev, licRev, msRev, msArr, arr, rev, newArr, newArrT, cogsG, cogs, csCost, cor, pc, benefits, benEng, hc, heads, rc, byFn, grp, gtm, croPay,
+  return {H:NQ, P, MS, onb, c, g, F0, sign, famBeg, lost, fam, lic0, licN, platArr, onbRev, licRev, msRev, msArr, arr, rev, newArr, newArrT, cogsG, cogs, csCost, cor, pc, benefits, benEng, engAdd, rdPot, gaPot, gaOn, rdAdd, gaAdd, hc, heads, rc, byFn, grp, gtm, croPay,
     opMgmt, opEng, opGA, opex, gp, ebitda, tax, ni, cash, low, out, pos, retA, retB, retS};
 }
 
@@ -321,6 +333,7 @@ function migrate(s){
   o.cost.cogs = Object.assign(clone(DEFAULT.cost.cogs), (s.cost || {}).cogs || {});
   if (!Array.isArray(s.people)) o.people = clone(PEOPLE); if (!Array.isArray(s.roles)) o.roles = clone(ROLES);
   if (!s.sc || !Array.isArray(s.sc.byQ) || s.sc.byQ.length !== NQ) o.sc = {byQ: PRESETS.real.byQ.slice()};
+  o.draft = s.draft && Array.isArray(s.draft.eng) ? s.draft : clone(DEFAULT.draft);
   o.actuals = s.actuals || {}; return o;
 }
 let state = clone(DEFAULT);
@@ -510,6 +523,11 @@ function renderMain(){
   <div class="chartblock"><h3>Management and salaried pay</h3><div class="scroll teamtab" data-out="people"></div><div data-out="paySens"></div></div>
   <div class="chartblock"><h3>GTM roles and triggers</h3><p>Starts are for the signing ramp in the sidebar. Thresholds are in the sidebar under Hiring rules.</p><div class="scroll teamtab" data-out="roles"></div></div>
   <div class="chartblock"><h3>GTM hiring timeline and cost by quarter</h3><p>Top: quarterly cost by function, including benefits. Bottom: GTM headcount by function, with the first hire of each new role marked. Customer Success excludes the existing team; Sales excludes the CRO.</p><div data-out="gtmTimeline"></div></div>
+  <div class="chartblock"><h3>R&amp;D and G&amp;A: draft milestone hires</h3><p>Draft triggers for Jeff (engineering) and Austin (G&amp;A) to react to. Each step is hired when total ARR reaches its level and is never reversed. Costs grow with the salary increase; salaried hires carry benefits.</p>
+    <label style="display:flex;gap:8px;align-items:center;margin:4px 0 12px;font-weight:600"><input type="checkbox" data-k="draft.on" ${state.draft.on ? 'checked' : ''}> Include these hires in the plan</label>
+    <div class="scroll teamtab" data-out="draftIn"></div></div>
+  <div class="chartblock"><h3>R&amp;D cost by quarter</h3><p>Engineering (employed with benefits, plus contractors), UI/UX and any draft engineering hires. The dashed line shows the plan with the draft triggers ${state.draft.on ? 'switched off' : 'switched on'}.</p><div data-out="rdChart"></div></div>
+  <div class="chartblock"><h3>G&amp;A and management cost by quarter</h3><p>CEO, CTO, CFO, EA, controller, bookkeeper and their benefits, plus any draft G&amp;A hires. The CRO is counted in sales. The dashed line shows the plan with the draft triggers ${state.draft.on ? 'switched off' : 'switched on'}.</p><div data-out="gaChart"></div></div>
   <div class="chartblock"><h3>GTM team at year end</h3><p>New and fractional GTM roles, as counted in Cristina’s OpEx tab. Not counted: the CRO, the existing CS team and BDR.</p><div class="scroll" data-out="teamYE"></div><div style="margin-top:14px" data-out="teamChart"></div></div>
   <div class="chartblock"><h3>COGS, 2027 by quarter</h3><p>Annual prepaid tools and audits land in Q1 and Q2. Each line grows by the COGS growth rate a year.</p><div class="scroll teamtab" data-out="cogsIn"></div></div>`;
   else if (tab === 'metrics') body = `
@@ -538,7 +556,7 @@ const plLines = R => [
   ...Object.keys(R.cogsG).map(k => ['COGS: ' + k.toLowerCase(), R.cogsG[k]]), ['Customer Success (cost of revenue)', R.csCost], ['Total cost of revenue', R.cor, 'sub'], ['Gross profit', R.gp, 'tot'],
   ['Management pay', R.grp.Management], ['Sales', R.byFn.Sales], ['Marketing', R.byFn.Marketing],
   ['UI/UX design', R.grp['Product design']], ['Controller and bookkeeper', R.grp.Overhead], ['Benefits (excluding engineering)', R.benefits],
-  ['Management, sales, marketing and overhead', R.opMgmt, 'sub'], ['R&D: engineering (incl. benefits)', R.opEng], ['Total operating expenses', R.opex, 'tot'],
+  ['Management, sales, marketing and overhead', R.opMgmt, 'sub'], ['R&D: engineering (incl. benefits)', R.opEng], ['G&A: draft milestone hires', R.gaAdd], ['Total operating expenses', R.opex, 'tot'],
   ['EBITDA', R.ebitda, 'tot'], ['Taxes', R.tax], ['Net income', R.ni, 'tot'], ['Cash, end of period', R.cash, 'endt']];
 const isStock = t => t === 'ns' || t === 'end' || t === 'endt';
 OUT.annual = R => `<table><thead><tr><th>${state.preset ? PRESETS[state.preset].label + ' case' : 'Custom case'}</th>${YRS.map(y => `<th class="num">${y.label}</th>`).join('')}</tr></thead><tbody>
@@ -585,11 +603,11 @@ OUT.returns = R => { const r = R.retA;
   <tr><td colspan="9" class="sm" style="white-space:normal">The whole company’s value against the ${money(num(state.cap.post))} post-money value, so the round’s 25% stake earns the same multiple. Invested Q1 2027, returned Q4 2031. No dilution from later rounds or the option pool.</td></tr></tbody></table>`; };
 OUT.uof = R => { const e = R.low, S = a => sum(a, 0, e);
   const lines = [['Product (engineering, design, COGS)', S(R.opEng) + S(R.grp['Product design']) + S(R.cogs)], ['Sales and marketing (incl. CRO)', S(R.byFn.Sales) + S(R.byFn.Marketing) + S(R.croPay)], ['Customer success', S(R.byFn['Customer success'])],
-    ['Management (CEO, CTO, EA)', S(R.grp.Management) - S(R.croPay)], ['Overhead and benefits', S(R.grp.Overhead) + S(R.benefits)]];
+    ['Management (CEO, CTO, EA)', S(R.grp.Management) - S(R.croPay)], ['Overhead and benefits', S(R.grp.Overhead) + S(R.benefits) + S(R.gaAdd)]];
   const tot = lines.reduce((s, l) => s + l[1], 0), rd = num(state.cap.round);
   return `<table><thead><tr><th>Q1 2027 to ${qLong(e)}</th><th class="num">Spend</th><th class="num">Share</th><th class="num">Of the round</th></tr></thead><tbody>${lines.map(([n, v]) => `<tr><td>${n}</td><td class="num">${money(v)}</td><td class="num">${Math.round(v/tot*100)}%</td><td class="num">${money(v/tot*rd)}</td></tr>`).join('')}
   <tr class="tot"><td>Total</td><td class="num">${money(tot)}</td><td class="num">100%</td><td class="num">${money(rd)}</td></tr></tbody></table>`; };
-const QCOST = [['COGS', '#5A5A5A', R => R.cogs], ['Engineering and design', '#8A8A8A', R => R.opEng.map((v, q) => v + R.grp['Product design'][q])], ['Management, overhead and G&A', '#B9B9B9', R => R.grp.Management.map((v, q) => v - R.croPay[q] + R.grp.Overhead[q] + R.benefits[q] + R.opGA[q])],
+const QCOST = [['COGS', '#5A5A5A', R => R.cogs], ['Engineering and design', '#8A8A8A', R => R.opEng.map((v, q) => v + R.grp['Product design'][q])], ['Management, overhead and G&A', '#B9B9B9', R => R.grp.Management.map((v, q) => v - R.croPay[q] + R.grp.Overhead[q] + R.benefits[q] + R.gaAdd[q])],
   ['Customer success', '#1ED760', R => R.byFn['Customer success']], ['Sales and marketing (incl. CRO)', '#EE9D4E', R => R.byFn.Sales.map((v, q) => v + R.byFn.Marketing[q] + R.croPay[q])]];
 OUT.qChart = R => { const n = R.H, rev = R.rev, parts = rev.map((_, q) => QCOST.map(([, , fn]) => fn(R)[q])), tot = parts.map(p => p.reduce((a, b) => a + b, 0)), cash = R.cash;
   const W = 860, H = 330, L = 60, Rr = 62, T = 18, B = 30;
@@ -683,6 +701,48 @@ OUT.gtmTimeline = R => {
   const list = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 16px;margin-top:8px;font-size:12.5px">${ms.map((m, j) => `<span><b style="display:inline-block;width:18px;height:18px;border-radius:9px;background:${FN[m.f][1]};color:#111;text-align:center;font-size:11px;line-height:18px;margin-right:6px">${j + 1}</b>${esc(m.label)}, ${qLong(m.q)}</span>`).join('')}</div>`;
   return `<svg class="chart" viewBox="0 0 ${W} ${y2b + H2}" role="img" aria-label="GTM cost and headcount by function and quarter">${g}</svg>
   <div class="legend">${FN.map(([f, c]) => `<span><i style="background:${c}"></i>${f}</span>`).join('')}</div>${list}`; };
+OUT.draftIn = R => { const d = state.draft, q1 = a => { const q = R.arr.findIndex(v => v >= num(a)); return q < 0 ? '<span class="tna">Not by Q4 2031</span>' : qLong(q); };
+  return `<table><thead><tr><th>Area</th><th>Hire</th><th class="num">At total ARR</th><th class="num">Headcount or annual cost</th><th>Benefits</th><th>Lands</th></tr></thead><tbody>
+  ${d.eng.map((e, i) => `<tr><td>R&amp;D</td><td>Engineers, step ${i + 1}</td><td class="num">${amt(`draft.eng.${i}.arr`, 'Engineering step ' + (i + 1) + ' ARR level')}</td><td class="num">${inp(`draft.eng.${i}.n`, e.n, 'number', 'step="1" min="0" style="width:70px" aria-label="Engineers added at step ' + (i + 1) + '"')}</td><td style="text-align:center">✓</td><td>${q1(e.arr)}</td></tr>`).join('')}
+  <tr><td>R&amp;D</td><td>Base salary per engineer</td><td></td><td class="num">${amt('draft.engCost', 'Base salary per engineer')}</td><td></td><td></td></tr>
+  ${d.ga.map((g, i) => `<tr><td>G&amp;A</td><td>${inp(`draft.ga.${i}.name`, g.name, 'text', 'style="width:190px" aria-label="G&A hire name"')}</td><td class="num">${amt(`draft.ga.${i}.arr`, g.name + ' ARR level')}</td><td class="num">${amt(`draft.ga.${i}.annual`, g.name + ' annual cost')}</td><td style="text-align:center"><input type="checkbox" data-k="draft.ga.${i}.ben" ${g.ben ? 'checked' : ''} aria-label="${esc(g.name)} carries benefits"></td><td>${q1(g.arr)}</td></tr>`).join('')}
+  </tbody></table>`; };
+function costPanel(cur, alt, color, opts){
+  const n = cur.length, W = 860, L = 64, Rr = 14, H1 = 230, T = 16, hasLow = !!opts.steps, H2 = hasLow ? 150 : 0, gap = hasLow ? 30 : 0;
+  const x = i => L + (W - L - Rr)*(i + 0.5)/n;
+  const nice = v => { const mg = Math.pow(10, Math.floor(Math.log10(Math.max(v, 1)))); return Math.ceil(v/(mg/2))*(mg/2); };
+  const top = nice(Math.max(...cur, ...alt)*1.12), y = v => T + (H1 - T - 24)*(1 - v/top);
+  let g = '<g class="grid">'; for (let k = 0; k <= 4; k++){ const v = top*k/4; g += `<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${money(v)}</text>`; } g += '</g>';
+  g += `<text x="${L}" y="${T - 4}" style="font-weight:700;fill:var(--ink)">Cost a quarter</text>`;
+  [3, 7, 11, 15].forEach(i => { const px = (x(i) + x(i + 1))/2; g += `<line x1="${px}" x2="${px}" y1="${T}" y2="${H1 + gap + H2 - 24}" stroke="var(--line)" stroke-dasharray="2 4"/>`; });
+  g += `<polyline fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="6 4" opacity=".75" points="${alt.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>`;
+  g += `<polyline fill="none" stroke="${color}" stroke-width="2.6" points="${cur.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>`;
+  cur.forEach((v, i) => { g += `<circle cx="${x(i)}" cy="${y(v)}" r="2.6" fill="${color}"><title>${qLong(i)}: ${money(v)}</title></circle>`; });
+  const e1 = y(cur[n-1]), e2 = y(alt[n-1]), sep = Math.abs(e1 - e2) < 14;
+  g += `<text x="${x(n-1) - 4}" y="${e1 < e2 ? e1 - 7 : e1 + 17}" text-anchor="end" style="fill:${color};font-weight:700">${money(cur[n-1])} · ${opts.pct(cur)}</text>`;
+  if (Math.abs(alt[n-1] - cur[n-1]) > 1) g += `<text x="${x(n-1) - 4}" y="${e2 + 17}" text-anchor="end" style="fill:${color};opacity:.85">${money(alt[n-1])} · ${opts.pct(alt)}</text>`;
+  const ms = opts.markers || []; const stack = {};
+  ms.forEach((m, j) => { const s0 = stack[m.q] = (stack[m.q] || 0) + 1, cx = x(m.q), base = Math.min(y(cur[m.q]), y(alt[m.q])), cy = base - 14 - (s0 - 1)*18;
+    g += `<circle cx="${cx}" cy="${cy}" r="7.5" fill="${color}"><title>${esc(m.label)}, ${qLong(m.q)}</title></circle><text x="${cx}" y="${cy + 3.5}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#111">${j + 1}</text>`; });
+  if (hasLow){ const y2b = H1 + gap, hmax = Math.max(4, Math.ceil(Math.max(...opts.steps)*1.2)), y2 = v => y2b + (H2 - 34)*(1 - v/hmax);
+    g += `<text x="${L}" y="${y2b - 8}" style="font-weight:700;fill:var(--ink)">${esc(opts.stepsLabel)}</text>`;
+    for (let k = 0; k <= 2; k++){ const v = Math.round(hmax*k/2); g += `<line x1="${L}" x2="${W-Rr}" y1="${y2(v)}" y2="${y2(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y2(v)+4}" text-anchor="end">${v}</text>`; }
+    let pts = ''; opts.steps.forEach((v, i) => { const xa = L + (W - L - Rr)*i/n, xb = L + (W - L - Rr)*(i + 1)/n; pts += `${xa},${y2(v)} ${xb},${y2(v)} `; });
+    g += `<polyline fill="none" stroke="${color}" stroke-width="2.4" points="${pts}"/>`; }
+  const yb = H1 + gap + H2; for (let i = 0; i < n; i += 2) g += `<text x="${x(i)}" y="${yb - 6}" text-anchor="middle">${qLabel(i)}</text>`;
+  const list = ms.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 16px;margin-top:8px;font-size:12.5px">${ms.map((m, j) => `<span><b style="display:inline-block;width:18px;height:18px;border-radius:9px;background:${color};color:#111;text-align:center;font-size:11px;line-height:18px;margin-right:6px">${j + 1}</b>${esc(m.label)}, ${qLong(m.q)}</span>`).join('')}</div>` : '';
+  return `<svg class="chart" viewBox="0 0 ${W} ${yb}" role="img" aria-label="${esc(opts.aria)}">${g}</svg>
+  <div class="legend"><span><i style="background:${color}"></i>${state.draft.on ? 'With draft hires' : 'Plan as set (draft hires off)'}</span><span><i style="background:${color};opacity:.6"></i>Dashed: ${state.draft.on ? 'without draft hires' : 'with draft hires'}</span></div>${list}`; }
+const altRun = () => { const st = clone(state); st.draft.on = !st.draft.on; return run(null, st); };
+const rdSeries = R => R.opEng.map((v, q) => v + R.grp['Product design'][q]*(1 + (state.people.find(p => p.id === 'uiux').ben ? num(state.cost.ben)/100 : 0)));
+const gaSeries = R => { const bf = num(state.cost.ben)/100; return R.rev.map((_, q) => state.people.filter(p => (p.grp === 'Management' && !p.cro) || p.grp === 'Overhead').reduce((s, p) => s + R.pc[p.id][q]*(p.ben ? 1 + bf : 1), 0) + R.gaAdd[q]); };
+const pctOf = R => a => Math.round(sum(a, 16, 19)/sum(R.rev, 16, 19)*100) + '% of 2031 revenue';
+OUT.rdChart = R => { const A = altRun(), on = state.draft.on, D = on ? R : A;
+  const ms = []; let prev = 0; D.engAdd.forEach((v, q) => { if (v > prev){ const th = Math.max(...state.draft.eng.filter(e => D.arr[q] >= num(e.arr)).map(e => num(e.arr))); ms.push({q, label:`+${v - prev} engineers at ${money(th)} ARR`}); prev = v; } });
+  return costPanel(rdSeries(R), rdSeries(A), '#5AA9E6', {pct:pctOf(R), markers:ms, steps:D.engAdd, stepsLabel:'Engineers added by the draft triggers', aria:'R&D cost by quarter, with and without draft hires'}); };
+OUT.gaChart = R => { const A = altRun(), on = state.draft.on, D = on ? R : A;
+  const ms = state.draft.ga.map((g, j) => ({q:D.gaOn[j].findIndex(v => v > 0), label:g.name})).filter(m => m.q >= 0).sort((a, b) => a.q - b.q);
+  return costPanel(gaSeries(R), gaSeries(A), '#E6B95A', {pct:pctOf(R), markers:ms, aria:'G&A and management cost by quarter, with and without draft hires'}); };
 const TEAM = [['AEs', ['ae']], ['SDRs and SEs', ['sdr','se']], ['Partner manager and RevOps', ['pm','ro']], ['Marketing', ['mf','mk','dg']], ['Head of CS', ['hcs','hcsf']], ['CSMs and onboarding', ['csm','onb']]];
 const TEAMCOL = {'AEs':'#EE9D4E','SDRs and SEs':'#F6C99A','Partner manager and RevOps':'#1175B6','Marketing':'#B48CF2','Head of CS':'#1ED760','CSMs and onboarding':'#7FE3A4'};
 const teamAt = (R, q) => { const o = {}; TEAM.forEach(([n, ks]) => o[n] = ks.reduce((s, k) => s + R.hc[k][q], 0)); return o; };
