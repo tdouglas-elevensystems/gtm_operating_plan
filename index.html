@@ -174,9 +174,9 @@ details.chartblock summary{cursor:pointer;font-size:15.5px;list-style-position:i
 const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
 /* ===== starting values: Cristina's EFO Pricing Model, final (agreed with Austin and Jeff, Nov 25 2026) ===== */
 const PRESETS = {
-  cons: { label:'Conservative', byQ:[2,2,2,2, 6,6,6,6, 9,9,9,9, 10,10,10,10, 10,10,10,10] },
-  real: { label:'Realistic',    byQ:[3,3,3,3, 8,8,8,8, 12,12,12,12, 14,14,14,15, 14,14,14,15] },
-  agg:  { label:'Aggressive',   byQ:[4,4,4,4, 10,10,10,10, 15,15,15,15, 18,18,18,18, 18,18,18,18] }
+  cons: { label:'Conservative', byQ:[3,3,4,4, 6,6,6,6, 9,9,9,9, 10,10,10,10, 10,10,10,10] },
+  real: { label:'Realistic',    byQ:[4,5,5,6, 8,8,8,8, 12,12,12,12, 14,14,14,15, 14,14,14,15] },
+  agg:  { label:'Aggressive',   byQ:[5,6,7,8, 10,10,10,10, 15,15,15,15, 18,18,18,18, 18,18,18,18] }
 };
 const GROUPS = ['Management','Engineering','Product design','Overhead'];
 const PEOPLE = [
@@ -221,13 +221,13 @@ const DEFAULT = {
   version:9, preset:'real',
   sc:{ byQ: PRESETS.real.byQ.slice() },
   px:{ lp:[55000,135000,200000], mix:[47,29,24], msPct:[15,15,15], msFloor:[7500,18000,60000], onb:20, churnQ:2.5, grow:15, fam0:1,
-    le:1, uplift:10, propT:2, famT:1, finT0:0, finYear:2, finShare:50, finT:1, priceInc:5, other:3, exist:70000, msLE:20, floorLE:7500 },
+    le:1, uplift:0, propT:2, famT:2, finT0:0, finYear:2, finShare:50, finT:1, priceInc:5, other:3, exist:70000, msLE:30, floorLE:8250 },
   cap:{ round:10000000, other:0, post:40000000, exitA:8 },
   cost:{ salGrow:5, ben:30, cogsGrow:20, tax:25, nolCap:80,
     cogs:{ 'Infrastructure':[88879.4,32870.5,32870.5,32870.5], 'Software':[46423.95,11903.35,11903.35,11903.35], 'Compliance':[74600,52600,0,0] } },
   people: JSON.parse(JSON.stringify(PEOPLE)),
   roles: JSON.parse(JSON.stringify(ROLES)),
-  rules:{ carry:12, quota:800000, perSdr:3, perSe:4, pmArr:2000000, roArr:10000000, mkArr:1500000, dgArr:4000000, hcsFam:40, csBase:20, csPer:20, onbBase:4, onbPer:10, refShare:50, refFee:7.5, progPct:10, progMin:25000, refShareY:[10,25,40,50,50], croVar:200000, croAcc:2, aeVar:120000, aeAcc:1.5, aeReserve:10, aeGates:[6,9,9,12,12,28,44,68], croFamY:[12,8,4,2,2] },
+  rules:{ carry:12, quota:800000, perSdr:3, perSe:4, pmArr:2000000, roArr:10000000, mkArr:1500000, dgArr:4000000, hcsFam:40, csBase:20, csPer:20, onbBase:4, onbPer:10, refShare:50, refFee:7.5, progPct:10, progMin:25000, refShareY:[10,25,40,50,50], croVar:200000, croAcc:2, aeVar:120000, aeAcc:1.5, aeReserve:10, aeGates:[-1,24,34,46,60,80,105,130], croFamY:[12,8,4,2,2] },
   cur:{ asOf:'Nov 2026', fam:1, arr:56000, sign:'', win:'', cycle:'', cover:'', partnerShare:100, partners:'', grr:'', golive:'', netNew:56000, cash:'',
     lead:25000, cs:26642, mkt:10000, sales:39312, rd:149966, cogs:23062, ga:37733 },
   tgt:{ win:25, cycle:3, cover:3, partners:5, golive:60 },
@@ -240,7 +240,7 @@ const DEFAULT = {
 /* ===== engine: mirrors Cristina's EFO Pricing Model (final, Nov 25 2026), quarterly, Q1 2027 to Q4 2031 ===== */
 const NQ = 20;
 /* module price list (Pricing Model tab), before uplift */
-const LIST = { prop:[15000,27000,40000,60000,80000], fam:[15000,25000,40000], fin:[25000,40000,70000,100000,140000] };
+const LIST = { prop:[16500,30000,44000,66000,88000], fam:[16500,27500,44000], fin:[27500,44000,77000,110000,154000] }; /* 2027 list: about 10% above the Nov 2026 price list */
 const tierP = (arr, t) => num(t) >= 1 ? num(arr[Math.min(arr.length, Math.round(num(t))) - 1]) : 0;
 function prices(px){
   const u = 1 + num(px.uplift)/100;
@@ -288,7 +288,7 @@ function run(byQIn, stIn){
     const fwd = sign[Math.min(q + 1, NQ - 1)] + sign[Math.min(q + 2, NQ - 1)];
     const L = (k, v) => Math.max(q ? hc[k][q-1] : 0, v); /* hires are never reversed */
     if (Array.isArray(ru.aeGates) && ru.aeGates.length){ const cumPrev = q ? sign.slice(0, q).reduce((a, b) => a + b, 0) : -1;
-      hc.ae[q] = L('ae', ru.aeGates.filter(gt => q > 0 && cumPrev >= num(gt)).length); }
+      hc.ae[q] = L('ae', ru.aeGates.filter(gt => (q > 0 || num(gt) < 0) && cumPrev >= num(gt)).length); }
     else hc.ae[q] = L('ae', Math.max(0, Math.ceil(Math.max(0, fwd*2 - num(ru.carry))/perAE - 1e-6)));
     hc.sdr[q] = Math.floor(hc.ae[q]/Math.max(1, num(ru.perSdr))); hc.se[q] = Math.floor(hc.ae[q]/Math.max(1, num(ru.perSe)));
     hc.pm[q] = L('pm', platArr[q] >= num(ru.pmArr) ? 1 : 0); hc.ro[q] = L('ro', platArr[q] >= num(ru.roArr) ? 1 : 0);
@@ -369,7 +369,7 @@ function migrate(s){
   o.actuals = s.actuals || {}; return o;
 }
 let state = clone(DEFAULT);
-try { const s = localStorage.getItem('eleven-gtm-model-le1'); if (s) state = migrate(JSON.parse(s)); } catch (e) {}
+try { const s = localStorage.getItem('eleven-gtm-model-le2'); if (s) state = migrate(JSON.parse(s)); } catch (e) {}
 
 /* ===== helpers ===== */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -388,7 +388,7 @@ const SY = (a, y) => sum(a, y.f, y.t);
 let dbRef = null, writing = false, pending = false, saveTimer = null, dirty = false;
 function setSave(t){ const el = document.getElementById('saveNote'); if (el) el.textContent = t; }
 function scheduleSave(){
-  dirty = true; try { localStorage.setItem('eleven-gtm-model-le1', JSON.stringify(state)); } catch (e) {}
+  dirty = true; try { localStorage.setItem('eleven-gtm-model-le2', JSON.stringify(state)); } catch (e) {}
   if (!dbRef){ setSave('Saved on this device'); return; }
   setSave('Saving…'); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 800);
 }
@@ -397,7 +397,7 @@ async function flush(){ if (!dbRef) return; if (writing){ pending = true; return
   writing = false; if (pending){ pending = false; flush(); } }
 (async () => {
   if (!window.claude || typeof window.claude.use !== 'function') return;
-  try { const db = await window.claude.use('db'); if (!db) return; const ref = db.doc('plan/le1');
+  try { const db = await window.claude.use('db'); if (!db) return; const ref = db.doc('plan/le2');
     const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]); dbRef = ref;
     if (snap.exists && !dirty){ state = migrate(snap.data()); renderAll(); setSave('Saved'); }
     else if (dirty) flush(); else setSave('Saved');
@@ -471,24 +471,24 @@ function renderAside(){
     <span></span><span class="tna">Q1</span><span class="tna">Q2</span><span class="tna">Q3</span><span class="tna">Q4</span><span class="tna">Year</span>
     ${YRS.map(y => `<span>${y.label}</span>${[0,1,2,3].map(k => inp('sc.byQ.' + (y.f + k), s.byQ[y.f + k], 'number', 'step="1" min="0" style="padding:4px" aria-label="New families ' + qLong(y.f + k) + '"')).join('')}<b data-yr="${y.y}"></b>`).join('')}
   </div>
-  <div class="hint" style="margin:-4px 0 12px">Realistic is Cristina’s plan: 12, 32, 48, 57 and 57 a year.</div>
+  <div class="hint" style="margin:-4px 0 12px">Realistic: 20 in 2027 (you and the New York seller), then Cristina’s 32, 48, 57 and 57.</div>
   ${field('px.fam0', 'Families live at start', 'Rafferty.', '70px')}
 
   <h2>Pricing basis</h2>
   <div class="ctl"><div class="row"><label>Basis</label><span style="width:170px">${sel('px.le', px.le, [[1,'Land and expand'],[0,'Full platform ($113K)']], 'data-full aria-label="Pricing basis"')}</span></div>
     <div class="hint">Land and expand: families start with Property and Family, then add Financial. Full platform: Cristina’s weighted three-module price from day one.</div></div>
-  ${field('px.uplift', 'Price uplift on all modules, %', 'Applies to module prices and pack minimums. Try 0 to 30.', '70px')}
+  ${field('px.uplift', 'Price uplift on all modules, %', 'On top of the 2027 list (Property Tier 2 $30,000, Family Tier 2 $27,500). Applies to pack minimums too.', '70px')}
   ${num(px.le) ? `
   <h2>Land package</h2>
-  ${field('px.propT', 'Eleven Property tier (1–5)', 'Tier 2 is 4 to 6 homes, $27K list.', '70px', '1')}
-  ${field('px.famT', 'Eleven Family tier (0–3)', 'Tier 1 is up to 5 trusts, $15K list. 0 means not at signing.', '70px', '1')}
+  ${field('px.propT', 'Eleven Property tier (1–5)', 'Tier 2 is 4 to 6 homes, $30,000 list.', '70px', '1')}
+  ${field('px.famT', 'Eleven Family tier (0–3)', 'Tier 2 is 6 to 10 trusts, $27,500 list. 0 means not at signing.', '70px', '1')}
   ${field('px.finT0', 'Eleven Financial tier at signing (0–5)', '0 means added later.', '70px', '1')}
-  ${field('px.msLE', 'Managed services pack, % of license', 'Original model: 15%.', '70px')}
-  ${fieldAmt('px.floorLE', 'Pack minimum, before uplift', 'Original model: $7,500. Consider $10K to $12K.')}
+  ${field('px.msLE', 'Managed services pack, % of license', 'Original model: 15%. 30% takes a Tier 2 + Tier 2 family to $75K ARR.', '70px')}
+  ${fieldAmt('px.floorLE', 'Pack minimum, before uplift', 'Original model: $7,500.')}
   <h2>Expansion</h2>
   ${field('px.finYear', 'Contract year Financial is added (2–5)', '', '70px', '1')}
   ${field('px.finShare', 'Share of families that add Financial, %', '', '70px')}
-  ${field('px.finT', 'Financial tier when added (1–5)', 'Tier 1 is up to 50 accounts, $25K list.', '70px', '1')}
+  ${field('px.finT', 'Financial tier when added (1–5)', 'Tier 1 is up to 50 accounts, $27,500 list.', '70px', '1')}
   ${field('px.priceInc', 'Annual price increase, %', 'From contract year 2.', '70px')}
   ${field('px.other', 'Other annual growth per family, %', 'More homes and tier step-ups.', '70px')}
   ${fieldAmt('px.exist', 'License of the family live today', 'About $70K: its $14K implementation fee is 20% of platform fees.')}` : `
@@ -518,7 +518,7 @@ function renderAside(){
   <h2>Hiring rules</h2>
   <div class="ctl"><div class="row"><label>AE hiring gates: families signed to date</label></div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:4px">${state.rules.aeGates.map((g, i) => `<label class="tna" style="font-size:11px">AE ${i + 1}${inp('rules.aeGates.' + i, g, 'number', 'step="1" min="0" style="padding:4px" aria-label="AE ' + (i + 1) + ' gate"')}</label>`).join('')}</div>
-    <div class="hint">Each AE is hired the quarter after cumulative signings reach the gate.</div></div>
+    <div class="hint">Each AE is hired the quarter after cumulative signings reach the gate. A gate of -1 means hired in Q1 2027 (the New York seller).</div></div>
   <div class="ctl"><div class="row"><label>Families a year closed by the CRO and founders</label></div>
     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:4px">${YRS.map(y => `<span class="tna" style="text-align:center">${y.label}</span>`).join('')}${YRS.map(y => inp('rules.croFamY.' + y.y, state.rules.croFamY[y.y], 'number', 'step="1" min="0" style="padding:4px" aria-label="CRO and founder families ' + y.label + '"')).join('')}</div>
     <div class="hint">The rest of new ARR is credited to AEs for commission.</div></div>
@@ -1012,7 +1012,7 @@ document.addEventListener('click', e => {
   else if (a === 'csv') offerFile('eleven-operating-plan-by-quarter.csv', csv());
   else if (a === 'backup') offerFile('eleven-operating-model-backup.json', JSON.stringify(state, null, 2));
   else if (a === 'restore') document.getElementById('restoreFile').click();
-  else if (a === 'reset') ask('Reset every input to the starting values (land and expand, 10% uplift)? Download a backup first if you want to keep this version.', () => { const keep = {cur:state.cur, tgt:state.tgt, baseline:state.baseline, actuals:state.actuals}; state = Object.assign(clone(DEFAULT), keep); done(); });
+  else if (a === 'reset') ask('Reset every input to the starting values (land and expand at the 2027 list, 20 families in 2027, New York seller in Q1)? Download a backup first if you want to keep this version.', () => { const keep = {cur:state.cur, tgt:state.tgt, baseline:state.baseline, actuals:state.actuals}; state = Object.assign(clone(DEFAULT), keep); done(); });
 });
 document.getElementById('restoreFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return;
   try { state = migrate(JSON.parse(await f.text())); scheduleSave(); renderAll(); } catch (err) { document.getElementById('copyTitle').textContent = 'That file isn’t a backup from this model'; document.getElementById('copyText').value = 'Choose the JSON file from Download backup.'; document.getElementById('copyDlg').showModal(); }
