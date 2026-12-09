@@ -144,6 +144,8 @@ details.chartblock summary{cursor:pointer;font-size:15.5px;list-style-position:i
 .dash td.bm{font-size:12.5px;min-width:180px;white-space:normal}
 .dash td.mname{font-weight:700;white-space:nowrap}
 .dash td.drv{font-style:italic}
+.dash .src,.eff .src{color:var(--muted);font-size:11.5px;margin-top:3px;font-weight:400}
+.eff td.bm{font-size:12px;color:var(--muted);min-width:220px;white-space:normal}
 .tna{color:var(--muted);font-size:12px}
 .keyrow{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0 12px;align-items:center}
 .teamtab td input{width:96px;text-align:right;padding:3px 6px}
@@ -153,7 +155,7 @@ details.chartblock summary{cursor:pointer;font-size:15.5px;list-style-position:i
 </head>
 <body>
 <header class="top">
-  <div><h1>Eleven | GTM operating model</h1><p class="sub">Q1 2027 to Q4 2031, by quarter. Built on Cristina’s EFO Pricing Model v8 (Dec 7, 2026). Hires step up on milestones. Prepared by Tim Douglas.</p></div>
+  <div><h1>Eleven | GTM operating model</h1><p class="sub">Q1 2027 to Q4 2031, by quarter. Built on Cristina’s EFO Pricing Model v9 (Dec 9, 2026). Hires step up on milestones. Prepared by Tim Douglas.</p></div>
   <div class="presets" role="group" aria-label="Scenario presets" id="presets"></div>
 </header>
 <div class="layout">
@@ -173,7 +175,7 @@ details.chartblock summary{cursor:pointer;font-size:15.5px;list-style-position:i
 <input type="file" id="restoreFile" accept=".json,application/json" hidden>
 <script>
 const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
-/* ===== starting values: Cristina's EFO Pricing Model v8 (Dec 7 2026) ===== */
+/* ===== starting values: Cristina's EFO Pricing Model v9 (Dec 9 2026) ===== */
 const PRESETS = {
   cons: { label:'Conservative', byQ:[2,2,2,2, 6,6,6,6, 9,9,9,9, 10,10,10,10, 10,10,10,10] },
   real: { label:'Realistic',    byQ:[5,5,5,5, 8,8,8,8, 12,12,12,12, 14,14,14,15, 14,14,14,15] },
@@ -187,9 +189,9 @@ const PEOPLE = [
   {id:'cos',  grp:'Management', name:'Chief of Staff', annual:130000, ben:true},
   {id:'mbon', grp:'Management', name:'Management bonus pool', annual:450000, ben:false, note:'Set by Austin. Paid every year in Cristina’s sheet.'},
   {id:'ebon', grp:'Management', name:'Employee bonus pool', annual:50000, ben:false},
-  {id:'enge', grp:'Engineering', name:'Engineering, employed team', annual:395000, ben:true},
-  {id:'engc', grp:'Engineering', name:'Engineering, contractors', annual:545000, ben:false},
-  {id:'enh',  grp:'Engineering', name:'Engineering hires (contractors, per engineer)', annual:0, ben:false, trig:[10,20,30], lead1:true, note:'1st backend/AI engineer a quarter before 10 families live, 2nd at 20, DevOps at 30. Set to $0 in Cristina’s sheet; enter a cost to show it.'},
+  {id:'enge', grp:'Engineering', name:'Engineering, employed team', annual:490000, ben:true},
+  {id:'engc', grp:'Engineering', name:'Engineering, contractors', annual:643000, ben:false},
+  {id:'enh',  grp:'Engineering', name:'Engineering enhancements (contractors, per engineer)', annual:200000, ben:false, trig:[10,20,30], lead1:true, note:'1st backend/AI engineer a quarter before 10 families live, 2nd at 20, DevOps at 30.'},
   {id:'uiux', grp:'Product design', name:'UI/UX Designer (65% of $146K)', annual:94900, ben:true},
   {id:'fa',   grp:'Overhead', name:'Financial Analyst (contractor)', annual:40000, ben:false},
   {id:'gcs',  grp:'Overhead', name:'Grassy Creek shared services (legal, HR, finance and admin)', annual:0, ben:false, note:'Outsourced to Grassy Creek, as today. Not costed in Cristina’s sheet; enter an annual fee to show it.'},
@@ -211,7 +213,7 @@ const ROLES = [
   {id:'mk',   fn:'Marketing', k:'head', hc:'mk', ben:true, name:'Product and partner marketer', annual:166957},
   {id:'dg',   fn:'Marketing', k:'head', hc:'dg', ben:true, name:'Demand generation marketer', annual:146087},
   {id:'prog', fn:'Marketing', k:'prog', name:'Programs and events'},
-  {id:'cs0',  fn:'Customer success', k:'fixed', name:'Existing CS team', annual:278000},
+  {id:'cs0',  fn:'Customer success', k:'fixed', name:'Existing CS team', annual:225000},
   {id:'hcsf', fn:'Customer success', k:'head', hc:'hcsf', name:'Head of CS, fractional', annual:120000},
   {id:'hcs',  fn:'Customer success', k:'head', hc:'hcs', ben:true, name:'Head of CS, full time', annual:229565},
   {id:'csm',  fn:'Customer success', k:'head', hc:'csm', ben:true, name:'CSMs', annual:135652},
@@ -219,12 +221,13 @@ const ROLES = [
   {id:'trvc', fn:'Customer success', k:'travel', hcs:['hcs','hcsf','csm','onb'], name:'Travel, tools and seats (CS, per person)', annual:8000}
 ];
 const DEFAULT = {
-  version:10, preset:'real',
+  version:11, preset:'real',
   sc:{ byQ: PRESETS.real.byQ.slice() },
   px:{ lp:[55000,135000,200000], mix:[70,20,10], msPct:[15,15,15], msFloor:[7500,18000,60000], onb:20, churnQ:2.5, grow:15, fam0:1 },
   cap:{ round:10000000, other:0, post:40000000, exitA:8, upfront:true },
-  cost:{ salGrow:5, ben:30, cogsGrow:20, tax:25, nolCap:80,
-    cogs:{ 'Infrastructure':[88879.4,32870.5,32870.5,32870.5], 'Software':[46423.95,11903.35,11903.35,11903.35], 'Compliance':[74600,52600,0,0] } },
+  cost:{ salGrow:5, ben:30, cogsGrow:5, tax:25, nolCap:80,
+    cogs:{ 'Infrastructure':[31813.17,3561.67,3561.67,3561.67], 'Software':[30972.3,2607,2607,2607], 'Compliance':[74600,52600,0,0] },
+    cd:{ seats0:24, seatInf:217.5, seatSw:3587.30, rack:69831.41, hostFam:50, blockFam:25, blockCost:20029.44, aws:8892, tbFam:1, tbPrice:23, bankBase:1200, bankFam:120 } },
   people: JSON.parse(JSON.stringify(PEOPLE)),
   roles: JSON.parse(JSON.stringify(ROLES)),
   rules:{ carry:12, quota:800000, perSdr:3, perSe:4, pmArr:2000000, roArr:10000000, mkArr:1500000, dgArr:4000000, hcsFam:40, csBase:30, csPer:30, onbBase:6, onbPer:10, refShare:50, refFee:7.5, progPct:10, progMin:25000, progY1:12000, mkLag:1, refShareY:[10,25,40,50,50], croVar:250000, croAcc:2, aeVar:150000, aeAcc:1.5, aeReserve:0, aeGates:[1,16,26,36,46,56,66,76], croFamY:[12,8,4,2,2] },
@@ -234,10 +237,10 @@ const DEFAULT = {
   draft:{ on:false, engCost:180000,
     eng:[{arr:5000000, n:4}, {arr:10000000, n:4}, {arr:15000000, n:4}, {arr:20000000, n:4}],
     ga:[] },
-  checkpoint:7, baseline:null, actuals:{}
+  checkpoint:3, baseline:null, actuals:{}
 };
 
-/* ===== engine: mirrors Cristina's EFO Pricing Model v8 (Dec 7 2026), quarterly, Q1 2027 to Q4 2031 ===== */
+/* ===== engine: mirrors Cristina's EFO Pricing Model v9 (Dec 9 2026), quarterly, Q1 2027 to Q4 2031 ===== */
 const NQ = 20;
 function prices(px){
   const P = px.lp.reduce((s, v, k) => s + num(v)*num(px.mix[k])/100, 0);
@@ -284,6 +287,14 @@ function run(byQIn, stIn){
     hc.onb[q] = L('onb', Math.max(0, Math.ceil(Math.max(0, sign[q] - num(ru.onbBase))/Math.max(1, num(ru.onbPer)) - 1e-6)));
   }
   const heads = z().map((_, q) => Object.values(hc).reduce((s, a) => s + a[q], 0));
+  /* COGS drivers (Cristina's COGS tab): seats, hosting blocks, storage and bank connections per family */
+  const cd = cs.cd || {}, seats = z(), blocks = z();
+  for (let q = 0; q < NQ; q++){ const gr = Math.pow(1 + num(cs.cogsGrow)/100, Math.floor(q/4));
+    seats[q] = num(cd.seats0) + ['ae','sdr','se','pm','ro','mk','dg','hcs','csm','onb'].reduce((t, k) => t + hc[k][q], 0);
+    blocks[q] = Math.max(0, Math.ceil((fam[q] - num(cd.hostFam))/Math.max(1, num(cd.blockFam)) - 1e-9));
+    const inf = (num(cd.rack) + blocks[q]*num(cd.blockCost))/4*gr + seats[q]*num(cd.seatInf)/4*gr + (num(cd.aws)*gr + fam[q]*num(cd.tbFam)*num(cd.tbPrice)*12)/4;
+    const sw = seats[q]*num(cd.seatSw)/4*gr + (num(cd.bankBase)*gr + fam[q]*num(cd.bankFam))/4;
+    if (cogsG.Infrastructure) cogsG.Infrastructure[q] += inf; if (cogsG.Software) cogsG.Software[q] += sw; cogs[q] += inf + sw; }
   const rc = {};
   st.roles.forEach(r => { const v = z();
     for (let q = 0; q < NQ; q++){
@@ -346,10 +357,10 @@ function run(byQIn, stIn){
 const clone = o => JSON.parse(JSON.stringify(o));
 function migrate(s){
   const d = clone(DEFAULT); if (!s || typeof s !== 'object') return d;
-  if (s.version !== 10){ if (s.cur) d.cur = Object.assign(d.cur, s.cur); if (s.tgt) d.tgt = Object.assign(d.tgt, s.tgt); if (s.baseline) d.baseline = s.baseline; if (s.actuals) d.actuals = s.actuals; return d; }
+  if (s.version !== 11){ if (s.cur) d.cur = Object.assign(d.cur, s.cur); if (s.tgt) d.tgt = Object.assign(d.tgt, s.tgt); if (s.baseline) d.baseline = s.baseline; if (s.actuals) d.actuals = s.actuals; return d; }
   const o = Object.assign(d, s);
   ['px','cap','cost','rules','cur','tgt'].forEach(k => o[k] = Object.assign(clone(DEFAULT[k]), s[k] || {}));
-  o.cost.cogs = Object.assign(clone(DEFAULT.cost.cogs), (s.cost || {}).cogs || {});
+  o.cost.cogs = Object.assign(clone(DEFAULT.cost.cogs), (s.cost || {}).cogs || {}); o.cost.cd = Object.assign(clone(DEFAULT.cost.cd), (s.cost || {}).cd || {});
   if (!Array.isArray(s.people)) o.people = clone(PEOPLE); if (!Array.isArray(s.roles)) o.roles = clone(ROLES);
   if (!s.sc || !Array.isArray(s.sc.byQ) || s.sc.byQ.length !== NQ) o.sc = {byQ: PRESETS.real.byQ.slice()};
   if (!Array.isArray(o.rules.refShareY)) o.rules.refShareY = [50,50,50,50,50];
@@ -359,7 +370,7 @@ function migrate(s){
   o.actuals = s.actuals || {}; return o;
 }
 let state = clone(DEFAULT);
-try { const s = localStorage.getItem('eleven-gtm-model-v10') || localStorage.getItem('eleven-gtm-model-v9'); if (s) state = migrate(JSON.parse(s)); } catch (e) {}
+try { const s = localStorage.getItem('eleven-gtm-model-v11') || localStorage.getItem('eleven-gtm-model-v10'); if (s) state = migrate(JSON.parse(s)); } catch (e) {}
 
 /* ===== helpers ===== */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -378,7 +389,7 @@ const SY = (a, y) => sum(a, y.f, y.t);
 let dbRef = null, writing = false, pending = false, saveTimer = null, dirty = false;
 function setSave(t){ const el = document.getElementById('saveNote'); if (el) el.textContent = t; }
 function scheduleSave(){
-  dirty = true; try { localStorage.setItem('eleven-gtm-model-v10', JSON.stringify(state)); } catch (e) {}
+  dirty = true; try { localStorage.setItem('eleven-gtm-model-v11', JSON.stringify(state)); } catch (e) {}
   if (!dbRef){ setSave('Saved on this device'); return; }
   setSave('Saving…'); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 800);
 }
@@ -387,10 +398,10 @@ async function flush(){ if (!dbRef) return; if (writing){ pending = true; return
   writing = false; if (pending){ pending = false; flush(); } }
 (async () => {
   if (!window.claude || typeof window.claude.use !== 'function') return;
-  try { const db = await window.claude.use('db'); if (!db) return; const ref = db.doc('plan/v10');
+  try { const db = await window.claude.use('db'); if (!db) return; const ref = db.doc('plan/v11');
     const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]); dbRef = ref;
     if (snap.exists && !dirty){ state = migrate(snap.data()); renderAll(); setSave('Saved'); }
-    else if (!snap.exists && !dirty){ try { const old = await db.doc('plan/v9').get(); if (old.exists){ state = migrate(old.data()); renderAll(); } } catch (e) {} flush(); }
+    else if (!snap.exists && !dirty){ try { const old = await db.doc('plan/v10').get(); if (old.exists){ state = migrate(old.data()); renderAll(); } } catch (e) {} flush(); }
     else if (dirty) flush(); else setSave('Saved');
   } catch (e) { setSave('Saved on this device'); }
 })();
@@ -552,7 +563,7 @@ function renderMain(){
   <div class="chartblock"><h3>Three cases</h3><p>Same team, pricing and cost rules; each case changes only the families signed a quarter, as in Cristina’s scenario selector.</p><div data-out="casesChart"></div><div class="scroll" style="margin-top:10px" data-out="cases"></div></div>
   <div class="chartblock"><h3>Returns at exit, Q4 2031</h3><p>Exit value is the multiple times total ARR, plus the cash left in the company, against the post-money value.</p><div class="scroll" data-out="returns"></div></div>
   <div class="chartblock"><h3>Where the round goes</h3><p>Gross spend from Q1 2027 to the cash low point, by function. Revenue covers the difference between it and the round.</p><div class="scroll" data-out="uof"></div></div>
-  <div class="foot">Mechanics model, not a forecast. Mirrors Cristina’s EFO Pricing Model v8 (Dec 7, 2026) and matches it to the dollar at starting values. Families churn at the quarterly rate from the quarter after signing. Each family’s license starts at the weighted price and grows by the annual rate on each signing anniversary. Managed services (Customer Success packs) apply to new families only, at the weighted pack price, and grow with the license. Onboarding is one time, in the signing quarter. Revenue is license and managed services ARR over 4, plus onboarding. Customer Success sits in cost of revenue; engineering is R&D. Benefits apply to the salaried lines ticked. Cash moves with net income plus the timing benefit of billing annual contracts up front at signing and each anniversary. Taxes apply after loss carryforwards, capped at a share of profit.</div>`;
+  <div class="foot">Mechanics model, not a forecast. Mirrors Cristina’s EFO Pricing Model v9 (Dec 9, 2026) and matches it to the dollar at starting values. Families churn at the quarterly rate from the quarter after signing. Each family’s license starts at the weighted price and grows by the annual rate on each signing anniversary. Managed services (Customer Success packs) apply to new families only, at the weighted pack price, and grow with the license. Onboarding is one time, in the signing quarter. Revenue is license and managed services ARR over 4, plus onboarding. Customer Success sits in cost of revenue; engineering is R&D. Benefits apply to the salaried lines ticked. Cash moves with net income plus the timing benefit of billing annual contracts up front at signing and each anniversary. Taxes apply after loss carryforwards, capped at a share of profit.</div>`;
   else if (tab === 'pl') body = `
   <h2 class="sec">P&amp;L by quarter</h2><p class="lead">20 quarters to Q4 2031. Families, ARR and cash are at quarter end; everything else is the quarter’s total.</p>
   <div class="chartblock"><h3>Revenue, cost and cash by quarter</h3><p>Left bar: revenue. Right bar: COGS and operating cost by function. The line is cash at quarter end.</p><div data-out="qChart"></div></div>
@@ -570,17 +581,17 @@ function renderMain(){
   <div class="chartblock"><h3>R&amp;D cost by quarter</h3><p>Engineering (employed with benefits, contractors and enhancements), UI/UX and any draft engineering hires. The dashed line shows the plan with the draft triggers ${state.draft.on ? 'switched off' : 'switched on'}.</p><div data-out="rdChart"></div></div>
   <div class="chartblock"><h3>G&amp;A and management cost by quarter</h3><p>CEO, CTO, Chief of Staff, Financial Analyst, controller, bookkeeper, their benefits and any Grassy Creek shared services fee. The CRO is counted in sales. Legal, HR and finance and admin are outsourced to Grassy Creek.</p><div data-out="gaChart"></div></div>
   <div class="chartblock"><h3>GTM team at year end</h3><p>New and fractional GTM roles, as counted in Cristina’s OpEx tab. Not counted: the CRO, the existing CS team and BDR.</p><div class="scroll" data-out="teamYE"></div><div style="margin-top:14px" data-out="teamChart"></div></div>
-  <div class="chartblock"><h3>COGS, 2027 by quarter</h3><p>Annual prepaid tools and audits land in Q1 and Q2. Each line grows by the COGS growth rate a year.</p><div class="scroll teamtab" data-out="cogsIn"></div></div>`;
+  <div class="chartblock"><h3>COGS: fixed lines and drivers</h3><p>As in Cristina’s COGS tab. Fixed lines are the 2027 quarterly schedule (annual prepaid tools and audits land in Q1 and Q2). Hosting, seat-based software, storage and bank data connections scale with families live and headcount. Everything grows by the COGS growth rate a year, except storage and bank connections, which are priced per family.</p><div class="scroll teamtab" data-out="cogsIn"></div><div class="scroll teamtab" style="margin-top:12px" data-out="cogsDrv"></div></div>`;
   else if (tab === 'metrics') body = `
   <h2 class="sec">GTM metrics</h2>
   <p class="lead">Today against the plan, and the plan against industry benchmarks. Type today’s numbers into the Current column; blanks show as TBD. Derived rows (in italics) calculate from the others. Plan figures use the four quarters ending at the checkpoint.</p>
   <div class="ctlrow"><label>Measure against the plan at ${sel('checkpoint', state.checkpoint, [3, 7, 11, 15, 19].map(i => [i, qLong(i)]), 'data-full aria-label="Plan checkpoint"')}</label>
     <label>Current state as of ${inp('cur.asOf', state.cur.asOf, 'text', 'style="width:100px" aria-label="Current state as of"')}</label></div>
-  <div class="keyrow"><span><i class="dot g"></i> On or ahead of target</span><span><i class="dot a"></i> Within 20%</span><span><i class="dot r"></i> More than 20% off</span><span>Score compares Current with Target. Plan check compares the plan with the benchmark.</span></div>
+  <div class="keyrow"><span><b>Score</b> (today against the plan): <i class="dot g"></i> on or ahead <i class="dot a"></i> within 20% <i class="dot r"></i> more than 20% off</span><span><b>Plan check</b> (the plan against best in class): <i class="dot g"></i> top quartile <i class="dot a"></i> median to top quartile <i class="dot r"></i> below median</span></div>
   <div data-out="metricsCall"></div>
   <div class="scroll"><table class="dash" data-out="dash"></table></div>
-  <div class="chartblock" style="margin-top:16px"><h3>Efficiency and cost mix by year</h3><p>The plan’s calendar years against benchmark bands.</p><div class="scroll" data-out="effYear"></div></div>
-  <div class="foot">Benchmarks: SaaS Capital retention by ACV ($50K to $100K: NRR about 105%, GRR about 93%); Series A baselines (NRR over 110%, burn multiple under 2x, gross margin over 70%); mid-market CAC payback of 14 to 18 months; new-logo cost of about $1.40 to $2.00 per $1 of new ARR; public SaaS cost mix at scale of roughly 20% to 25% of revenue on R&amp;D and 10% to 15% on G&amp;A. CAC counts sales, marketing and CRO pay, not Customer Success. LTV is five years of gross profit with retention and growth.</div>`;
+  <div class="chartblock" style="margin-top:16px"><h3>Efficiency and cost mix by year</h3><p>The plan’s calendar years against best-in-class bands. Growth is judged against companies of the same ARR, so the bar falls as the plan scales.</p><div class="scroll" data-out="effYear"></div></div>
+  <div class="foot">Standard: best in class for a company our size. Green is top quartile, amber is median to top quartile, red is below the median. Sources: SaaS Capital 2026 growth survey (growth bands by ARR, 2025 results); SaaS Capital 2025 retention survey ($100K to $250K ACV: NRR median 102%, top quartile 109%; GRR median 91%); SaaS Capital 2026 spending survey (median % of ARR: R&amp;D 22%, G&amp;A 15%, sales 15%, marketing 8%, Customer Success 9%); Bessemer CAC payback scale (6 to 12 months better, 12 to 18 good) and Benchmarkit 2026 (median about 16 months); Craft Ventures burn multiple scale. Gross margin counts Customer Success in cost of revenue, as Cristina does. CAC counts sales, marketing and CRO pay, not Customer Success. LTV is five years of gross profit with retention and growth.</div>`;
   else body = `
   <h2 class="sec">Track against plan</h2><p class="lead">Lock the committed plan as the baseline. Each quarter, enter families signed, ARR and cash at quarter end, and see how far ahead or behind plan you are.</p>
   <div class="btns" style="margin:4px 0 12px"><button data-act="lock">${state.baseline ? 'Re-lock this plan' : 'Lock this plan'}</button><button class="ghost" data-act="trackCsv" ${state.baseline ? '' : 'disabled'}>Export CSV</button><button class="ghost" data-act="clearActuals" ${state.baseline ? '' : 'disabled'}>Clear actuals</button></div>
@@ -596,7 +607,7 @@ const plLines = R => [
   ['License revenue', R.licRev], ['Managed services revenue', R.msRev], ['Onboarding fees', R.onbRev], ['Total revenue', R.rev, 'tot'],
   ...Object.keys(R.cogsG).map(k => ['COGS: ' + k.toLowerCase(), R.cogsG[k]]), ['Customer Success (cost of revenue)', R.csCost], ['Total cost of revenue', R.cor, 'sub'], ['Gross profit', R.gp, 'tot'],
   ['Management pay', R.grp.Management], ['Sales', R.byFn.Sales], ['Marketing', R.byFn.Marketing],
-  ['UI/UX design', R.grp['Product design']], ['Controller and bookkeeper', R.grp.Overhead], ['Benefits (excluding engineering)', R.benefits],
+  ['UI/UX design', R.grp['Product design']], ['Financial analyst, controller, bookkeeper and Grassy Creek', R.grp.Overhead], ['Benefits (excluding engineering)', R.benefits],
   ['Management, sales, marketing and overhead', R.opMgmt, 'sub'], ['R&D: engineering (incl. benefits)', R.opEng], ['G&A: draft milestone hires', R.gaAdd], ['Total operating expenses', R.opex, 'tot'],
   ['EBITDA', R.ebitda, 'tot'], ['Taxes', R.tax], ['Net income', R.ni, 'tot'], ['Billing timing (annual contracts billed up front)', R.timing], ['Deferred revenue, end of period', R.deferred, 'end'], ['Cash, end of period', R.cash, 'endt']];
 const isStock = t => t === 'ns' || t === 'end' || t === 'endt';
@@ -793,7 +804,11 @@ OUT.teamChart = R => { const FN = {'Sales':'#EE9D4E','Marketing':'#B48CF2','Cust
   return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px">
     <div><b style="font-size:13.5px">GTM headcount at year end</b>${stackChart(TEAM.map(t => t[0]), YRS.map(y => teamAt(R, y.t)), TEAMCOL, v => String(v), v => String(Math.round(v)), 'GTM headcount at year end by role')}</div>
     <div><b style="font-size:13.5px">GTM cost for the year</b>${stackChart(Object.keys(FN), YRS.map(y => { const o = {}; Object.keys(FN).forEach(f => o[f] = SY(R.byFn[f], y)); return o; }), FN, money, money, 'GTM cost by function and year')}</div></div>`; };
-OUT.cogsIn = R => `<table><thead><tr><th>COGS line</th>${['Q1','Q2','Q3','Q4'].map(q => `<th class="num">${q} 2027</th>`).join('')}${YRS.map(y => `<th class="num">${y.label}</th>`).join('')}</tr></thead><tbody>
+OUT.cogsDrv = R => { const d = 'cost.cd.', rows = [['seats0', 'Seats today (employees and contractors on company tools)', 'n'], ['seatInf', 'Per-seat infrastructure tools, a seat a year (SmartSheet, KnowBe4)', 'a'], ['seatSw', 'Per-seat software, a seat a year (Google Workspace, Anthropic, Slack and others)', 'a'],
+    ['rack', 'Core hosting (Rackspace), a year', 'a'], ['hostFam', 'Families the core hosting supports', 'n'], ['blockFam', 'Families per extra hosting block', 'n'], ['blockCost', 'Extra hosting block, a year', 'a'],
+    ['aws', 'AWS base, a year', 'a'], ['tbFam', 'Storage per family, TB', 'n'], ['tbPrice', 'Storage, per TB a month', 'a'], ['bankBase', 'Bank data connections base (Quiltt), a year', 'a'], ['bankFam', 'Bank data connections per family, a year', 'a']];
+  const yv = (a, y) => a[y.t]; return `<table><thead><tr><th>Driver</th><th class="num">Value</th></tr></thead><tbody>${rows.map(([k, n, t]) => `<tr><td>${esc(n)}</td><td class="num">${t === 'a' ? amt(d + k, n) : inp(d + k, state.cost.cd[k], 'number', 'step="any" min="0" style="width:90px" aria-label="' + esc(n) + '"')}</td></tr>`).join('')}</tbody></table>`; };
+OUT.cogsIn = R => `<table><thead><tr><th>COGS line (quarters: fixed lines; years: total with drivers)</th>${['Q1','Q2','Q3','Q4'].map(q => `<th class="num">${q} 2027</th>`).join('')}${YRS.map(y => `<th class="num">${y.label}</th>`).join('')}</tr></thead><tbody>
   ${Object.keys(state.cost.cogs).map(k => `<tr><td>${esc(k)}</td>${[0,1,2,3].map(j => `<td class="num">${amt(`cost.cogs.${k}.${j}`, k + ' Q' + (j + 1) + ' 2027')}</td>`).join('')}${YRS.map(y => `<td class="num">${money(SY(R.cogsG[k], y))}</td>`).join('')}</tr>`).join('')}
   <tr class="tot"><td>Total COGS</td><td colspan="4"></td>${YRS.map(y => `<td class="num">${money(SY(R.cogs, y))}</td>`).join('')}</tr></tbody></table>`;
 
@@ -802,12 +817,16 @@ function ltv5(acv, gm, ren, ex){ let s = 0; for (let k = 0; k < 5; k++) s += Mat
 function planAt(R, c){
   const w0 = Math.max(0, c - 3), n = c - w0 + 1, S = a => sum(a, w0, c);
   const newFam = S(R.sign), sm = S(R.byFn.Sales) + S(R.byFn.Marketing) + S(R.croPay), csC = S(R.byFn['Customer success']);
-  const rev = S(R.rev), gm = rev ? (rev - S(R.cogs))/rev : 0, niSum = S(R.ni), arr0 = w0 === 0 ? R.F0*R.P : R.arr[w0-1];
+  const rev = S(R.rev), gm = rev ? (rev - S(R.cor))/rev : 0, niSum = S(R.ni), arr0 = w0 === 0 ? R.F0*R.P : R.arr[w0-1];
   const acv = R.P + R.MS, grr = Math.pow(1 - R.c, 4), cac = newFam ? sm/newFam : 0, ltv = ltv5(acv, gm, grr, 1 + R.g), burn = -niSum/(n*3);
-  return { fam:R.fam[c], arr:R.arr[c], sign:newFam, acv, win:num(state.tgt.win), cycle:num(state.tgt.cycle), cover:num(state.tgt.cover),
+  const rdY = S(R.opEng) + S(R.grp['Product design']), famAvg = S(R.fam)/n;
+  const gaY = S(R.grp.Management) - S(R.croPay) + S(R.grp.Overhead) + S(R.benefits) + S(R.opGA);
+  return { fam:R.fam[c], arr:R.arr[c], arr0, sign:newFam, acv, win:num(state.tgt.win), cycle:num(state.tgt.cycle), cover:num(state.tgt.cover),
     partnerShare:num(state.rules.refShareY[Math.floor(c/4)]), partners:num(state.tgt.partners), grr:grr*100, nrr:grr*(1 + R.g)*100, golive:num(state.tgt.golive),
     gm:gm*100, cac, ltv, ltvcac: cac ? ltv/cac : 0, payback: cac && gm > 0 ? cac/(acv/12*gm) : 0,
     burnMult: burn > 0 ? -niSum/Math.max(1, R.arr[c] - arr0) : 0, gtmPer: (sm + csC)/Math.max(1, S(R.newArrT)), burn, cash:R.cash[c], runway: burn > 0 ? R.cash[c]/burn : Infinity,
+    growth: c >= 4 ? (R.arr[c]/R.arr[c-4] - 1)*100 : '',
+    rdPct: rev ? rdY/rev*100 : 0, engFam: famAvg ? rdY*4/n/famAvg : 0, gaPct: rev ? gaY/rev*100 : 0, smPct: rev ? sm/rev*100 : 0, csPct: rev ? csC/rev*100 : 0,
     lead:R.croPay[c]/3, cs:R.byFn['Customer success'][c]/3, mkt:R.byFn.Marketing[c]/3, sales:R.byFn.Sales[c]/3, rd:(R.opEng[c] + R.grp['Product design'][c])/3, cogs:R.cogs[c]/3,
     ga:(R.grp.Management[c] - R.croPay[c] + R.grp.Overhead[c] + R.benefits[c] + R.opGA[c])/3 };
 }
@@ -815,56 +834,97 @@ function curDerived(){
   const c = state.cur, v = k => blank(c[k]) ? '' : num(c[k]);
   const fam = v('fam'), arr = v('arr'), sign = v('sign');
   const acv = fam && arr !== '' ? arr/fam : '', mrr = arr === '' ? 0 : arr/12;
-  const gm = arr ? (mrr - num(c.cogs))/mrr*100 : '';
+  const gm = arr ? (mrr - num(c.cogs) - num(c.cs))/mrr*100 : '';
   const smM = num(c.lead) + num(c.mkt) + num(c.sales), cac = sign ? smM*12/sign : '';
   const ren = blank(c.grr) ? Math.pow(1 - num(state.px.churnQ)/100, 4) : num(c.grr)/100;
   const ltv = acv !== '' && gm !== '' && gm > 0 ? ltv5(acv, gm/100, ren, 1 + num(state.px.grow)/100) : '';
   const payback = cac !== '' && acv !== '' && gm !== '' && gm > 0 ? cac/(acv/12*gm/100) : (cac !== '' && gm !== '' && gm <= 0 ? Infinity : '');
   const spend = smM + num(c.cs) + num(c.rd) + num(c.cogs) + num(c.ga), burn = spend - mrr, nn = v('netNew');
   return { acv, gm, cac, ltv, ltvcac: cac !== '' && ltv !== '' ? ltv/cac : '', payback, burn, burnMult: nn ? burn*12/nn : '',
-    gtmPer: nn ? (smM + num(c.cs))*12/nn : '', runway: blank(c.cash) ? '' : burn > 0 ? num(c.cash)/burn : Infinity, gtmTot: smM + num(c.cs), spend };
+    gtmPer: nn ? (smM + num(c.cs))*12/nn : '', runway: blank(c.cash) ? '' : burn > 0 ? num(c.cash)/burn : Infinity, gtmTot: smM + num(c.cs), spend,
+    rdPct: arr ? num(c.rd)*12/arr*100 : '', engFam: fam ? num(c.rd)*12/fam : '' };
 }
 const F = {
   int: v => blank(v) ? '' : (Math.round(v*10)/10).toLocaleString('en-US'), usd: v => blank(v) ? '' : money(v), pct: v => blank(v) ? '' : Math.round(v) + '%',
   x: v => blank(v) ? '' : v === Infinity ? 'n/a' : v.toFixed(1) + 'x', mo: v => blank(v) ? '' : v === Infinity ? 'n/a' : Math.round(v) + ' mo', days: v => blank(v) ? '' : Math.round(v) + ' days', dper: v => blank(v) ? '' : '$' + v.toFixed(2)
 };
+/* Benchmarks. Green: top quartile (best in class). Amber: median to top quartile. Red: below median.
+   Where the standard changes with scale (growth), the band steps up with ARR. */
+const BMSRC = {
+  scg:'SaaS Capital, 2026 growth survey (2025 results, 1,000+ private B2B SaaS companies)',
+  scr:'SaaS Capital, 2025 retention survey, $100K to $250K ACV',
+  scs:'SaaS Capital, 2026 spending survey (median % of ARR)',
+  bvp:'Bessemer good/better/best scale; Benchmarkit 2026 median about 16 months',
+  craft:'Craft Ventures burn multiple scale (under 1.5x great, 1.5x to 2x suspect, over 2x bad)',
+  std:'Common investor standard, not a survey quartile'
+};
+function growthBand(a){ return a < 1e6 ? [40, 100, 'under $1M'] : a < 3e6 ? [25, 48, '$1M to $3M'] : a < 5e6 ? [20, 39, '$3M to $5M'] : a < 10e6 ? [19, 35, '$5M to $10M'] : a < 20e6 ? [22, 39, '$10M to $20M'] : [20, 31, 'over $20M']; }
+function bmFor(k, P){
+  switch (k){
+    case 'growth': { const b = growthBand(P.arr0); return {med:b[0], top:b[1], dir:1, f:'pct', src:BMSRC.scg, band:'companies at ' + b[2] + ' ARR'}; }
+    case 'nrr': return {med:102, top:109, dir:1, f:'pct', src:BMSRC.scr};
+    case 'grr': return {med:91, top:95, dir:1, f:'pct', src:BMSRC.scr + '; top is the median above $250K ACV (no quartile published)'};
+    case 'gm': return {med:74, top:80, dir:1, f:'pct', src:'Median implied by ' + BMSRC.scs + ': hosting, DevOps, services and other COGS plus Customer Success total about 26% of ARR. Top: the 80% bar most SaaS investors use'};
+    case 'payback': return {med:16, top:12, dir:-1, f:'mo', src:BMSRC.bvp};
+    case 'ltvcac': return {med:3, top:5, dir:1, f:'x', src:BMSRC.std};
+    case 'burnMult': return {med:2, top:1.5, dir:-1, f:'x', src:BMSRC.craft};
+    case 'rdPct': return {med:22, top:null, dir:1, f:'pct', inv:true, src:BMSRC.scs + '; 24% at $3M to $5M ARR. Equity-backed companies spend more'};
+    case 'gaPct': return {med:15, top:null, dir:-1, f:'pct', inv:true, src:BMSRC.scs};
+    case 'smPct': return {med:23, top:null, dir:0, f:'pct', src:BMSRC.scs + ' (sales 15%, marketing 8%)'};
+    case 'csPct': return {med:9, top:null, dir:0, f:'pct', src:BMSRC.scs};
+  }
+  return null;
+}
+function bmScore(v, b){
+  if (!b || blank(v) || !isFinite(v) || !b.dir) return '';
+  if (b.top == null){ /* investment levels: at or above median is green; within 30% amber */
+    if (b.dir > 0) return v >= b.med ? 'g' : v >= b.med*0.7 ? 'a' : 'r';
+    return v <= b.med ? 'g' : v <= b.med*1.3 ? 'a' : 'r'; }
+  if (b.dir > 0) return v >= b.top ? 'g' : v >= b.med ? 'a' : 'r';
+  return v <= b.top ? 'g' : v <= b.med ? 'a' : 'r';
+}
+function bmText(b){ if (!b) return ''; const f = F[b.f];
+  return b.top == null ? `Median ${f(b.med)}` : `Top quartile ${b.dir > 0 ? f(b.top) + '+' : 'under ' + f(b.top)} · median ${f(b.med)}`; }
 const METRICS = [
   {sec:'Growth and pipeline'},
-  {k:'fam', name:'Families live (paying)', f:'int', dir:1, in:'num', bmt:'Series A readiness: 5 referenceable families', note:'The plan starts from Rafferty alone. Each family is a reference for the next.'},
-  {k:'arr', name:'ARR (license plus managed services)', f:'usd', dir:1, in:'amt', bmt:'$1.5M to $3M ARR for a Series A', bm:v => v >= 1.5e6 ? 'g' : v >= 1.2e6 ? 'a' : 'r', note:'Net contracted ARR, after discounts.'},
-  {k:'sign', name:'New families, last 4 quarters', f:'int', dir:1, in:'num', bmt:'Realistic: 20, 32, 48, then 57 a year', note:'Current: enter the trailing 12 months.'},
-  {k:'acv', name:'First-year ARR per new family', f:'usd', dir:1, drv:true, bmt:'Over $100K: enterprise band, longer cycles, stickier', bm:v => v >= 50000 ? 'g' : v >= 40000 ? 'a' : 'r', note:'Plan: weighted license plus managed services pack. Today: ARR divided by families.'},
-  {k:'win', name:'Win rate, qualified opportunities', f:'pct', dir:1, in:'num', bmt:'25% to 35% mid-market; 12% to 18% enterprise', bm:v => v >= 12 && v <= 35 ? 'g' : 'a', note:'Measured from the Qualification stage in Playbk.'},
-  {k:'cycle', name:'Sales cycle', f:'mo', dir:-1, in:'num', bmt:'1 to 3 months mid-market; 3 to 12 enterprise', bm:v => v <= 6 ? 'g' : 'a', note:'First meeting to signature. Referral deals should run shorter.'},
-  {k:'cover', name:'Pipeline coverage', f:'x', dir:1, in:'num', bmt:'3x to 4x the next quarter’s new ARR', bm:v => v >= 3 ? 'g' : 'a', note:'Qualified pipeline divided by planned new ARR for the next quarter.'},
-  {k:'partnerShare', name:'Partner-sourced share of new ARR', f:'pct', dir:1, in:'num', bmt:'Referral-led motion: half or more', bm:v => v >= 40 ? 'g' : 'a', note:'Drives referral fees.'},
-  {k:'partners', name:'Active referral partners', f:'int', dir:1, in:'num', bmt:'5 active by the time the partner manager starts', note:'Advisors, institutions and accounting firms producing qualified opportunities.'},
+  {k:'fam', name:'Families live (paying)', f:'int', dir:1, in:'num', scale:true, bmt:'Series A readiness: 5 referenceable families', note:'The plan starts from Rafferty alone. Each family is a reference for the next.'},
+  {k:'arr', name:'ARR (license plus managed services)', f:'usd', dir:1, in:'amt', scale:true, bmt:'$1.5M to $3M ARR is the usual Series A range', note:'Net contracted ARR, after discounts.'},
+  {k:'growth', name:'ARR growth, last 4 quarters', f:'pct', dir:1, plan:true, bmk:'growth', note:'Plan only. The band steps up with ARR, so 2031 is judged as a $20M business.'},
+  {k:'sign', name:'New families, last 4 quarters', f:'int', dir:1, in:'num', scale:true, bmt:'Realistic: 20, 32, 48, then 57 a year', note:'Current: enter the trailing 12 months.'},
+  {k:'acv', name:'First-year ARR per new family', f:'usd', dir:1, drv:true, bmt:'Over $100K is the enterprise band: longer cycles, stickier', note:'Plan: weighted license plus managed services pack. Today: ARR divided by families.'},
+  {k:'win', name:'Win rate, qualified opportunities', f:'pct', dir:1, in:'num', bmt:'Rule of thumb: 25% to 35% mid-market; 12% to 18% enterprise', note:'Measured from the Qualification stage in Playbk.'},
+  {k:'cycle', name:'Sales cycle', f:'mo', dir:-1, in:'num', bmt:'Rule of thumb: 1 to 3 months mid-market; 3 to 12 enterprise', note:'First meeting to signature. Referral deals should run shorter.'},
+  {k:'cover', name:'Pipeline coverage', f:'x', dir:1, in:'num', bmt:'3x to 4x the next quarter’s new ARR', note:'Qualified pipeline divided by planned new ARR for the next quarter.'},
+  {k:'partnerShare', name:'Partner-sourced share of new ARR', f:'pct', dir:1, in:'num', bmt:'Referral-led motion: half or more by 2030', note:'Drives referral fees.'},
+  {k:'partners', name:'Active referral partners', f:'int', dir:1, in:'num', scale:true, bmt:'5 active by the time the partner manager starts', note:'Advisors, institutions and accounting firms producing qualified opportunities.'},
   {sec:'Retention and onboarding'},
-  {k:'grr', name:'Gross revenue retention', f:'pct', dir:1, in:'num', bmt:'About 93% median at $25K to $100K ACV', bm:v => v >= 92 ? 'g' : v >= 88 ? 'a' : 'r', note:'Plan: the quarterly churn rate over four quarters. First renewal is Rafferty, October 2027.'},
-  {k:'nrr', name:'Net revenue retention', f:'pct', dir:1, in:'num', bmt:'105% median at $50K to $100K ACV; over 110% for a Series A', bm:v => v >= 110 ? 'g' : v >= 100 ? 'a' : 'r', note:'Retention times growth per family (5% price plus cross-sell and upgrades).'},
+  {k:'grr', name:'Gross revenue retention', f:'pct', dir:1, in:'num', bmk:'grr', note:'Plan: the quarterly churn rate over four quarters. First renewal is Rafferty, October 2027.'},
+  {k:'nrr', name:'Net revenue retention', f:'pct', dir:1, in:'num', bmk:'nrr', note:'Retention times growth per family (5% price plus cross-sell and upgrades).'},
   {k:'golive', name:'Signing to go-live (Level 1)', f:'days', dir:-1, in:'num', bmt:'Target 60 days', note:'The Data Collection Hub and Plaid keep this short.'},
   {sec:'Unit economics and efficiency'},
-  {k:'gm', name:'Gross margin', f:'pct', dir:1, drv:true, bmt:'70% to 80%; over 70% for a Series A', bm:v => v >= 70 ? 'g' : v >= 60 ? 'a' : 'r', note:'Cost of revenue is hosting, software, compliance and the Customer Success team that delivers onboarding and managed services.'},
-  {k:'cac', name:'CAC, fully loaded', f:'usd', dir:-1, drv:true, bmt:'Judge against ACV through payback and LTV:CAC', note:'Sales, marketing and CRO pay over new families.'},
+  {k:'gm', name:'Gross margin', f:'pct', dir:1, drv:true, bmk:'gm', note:'Cost of revenue is hosting, software, compliance and the Customer Success team that delivers onboarding and managed services.'},
+  {k:'cac', name:'CAC, fully loaded', f:'usd', dir:-1, drv:true, bmt:'Judged through payback and LTV:CAC', note:'Sales, marketing and CRO pay over new families.'},
   {k:'ltv', name:'5-year LTV', f:'usd', dir:1, drv:true, bmt:'Five years of gross profit with retention and growth', note:'No value counted beyond year five.'},
-  {k:'ltvcac', name:'LTV:CAC', f:'x', dir:1, drv:true, bmt:'Over 3x', bm:v => v >= 3 ? 'g' : v >= 1.5 ? 'a' : 'r', note:''},
-  {k:'payback', name:'CAC payback', f:'mo', dir:-1, drv:true, bmt:'14 to 18 months mid-market median; under 12 is top tier', bm:v => v <= 18 ? 'g' : v <= 30 ? 'a' : 'r', note:''},
-  {k:'burnMult', name:'Burn multiple', f:'x', dir:-1, drv:true, bmt:'Under 2x at Series A (median about 1.9x)', bm:v => v <= 2 ? 'g' : v <= 3 ? 'a' : 'r', note:'Net burn over net new ARR. Zero once net income is positive.'},
-  {k:'gtmPer', name:'GTM cost per $1 of new ARR', f:'dper', dir:-1, drv:true, bmt:'About $1.40 to $2.00 for new-logo ARR', bm:v => v <= 1.63 ? 'g' : v <= 2.2 ? 'a' : 'r', note:'Sales, marketing, CRO and Customer Success.'},
+  {k:'ltvcac', name:'LTV:CAC', f:'x', dir:1, drv:true, bmk:'ltvcac', note:'Payback and NRR predict durable growth better than LTV:CAC (High Alpha, 2025).'},
+  {k:'payback', name:'CAC payback', f:'mo', dir:-1, drv:true, bmk:'payback', note:'Months of gross profit to earn back CAC.'},
+  {k:'burnMult', name:'Burn multiple', f:'x', dir:-1, drv:true, bmk:'burnMult', note:'Net burn over net new ARR. Zero once net income is positive.'},
+  {k:'gtmPer', name:'GTM cost per $1 of new ARR', f:'dper', dir:-1, drv:true, bmt:'No current survey quartile; read with payback', note:'Sales, marketing, CRO and Customer Success.'},
+  {k:'rdPct', name:'Engineering and design, % of revenue', f:'pct', dir:1, drv:true, bmk:'rdPct', note:'An investment level, not an efficiency score: low reads as under-investment.'},
+  {k:'engFam', name:'Engineering and design per live family, a year', f:'usd', dir:-1, drv:true, bmt:'No published benchmark; should fall as families grow', note:'Shows the platform cost each family carries.'},
   {sec:'Cash'},
   {k:'burn', name:'Monthly net burn', f:'usd', dir:-1, drv:true, bmt:'Plan: average of the 4 quarters', note:'Negative once the plan makes money.'},
-  {k:'cash', name:'Cash on hand', f:'usd', dir:1, in:'amt', bmt:R => 'Plan low point ' + money(R.cash[R.low]) + ', ' + qLong(R.low), note:'Confirm today’s balance with Cristina.'},
-  {k:'runway', name:'Runway', f:'mo', dir:1, drv:true, bmt:'18 to 24 months after a raise', bm:v => v >= 18 ? 'g' : v >= 12 ? 'a' : 'r', note:'Cash on hand over monthly net burn.'},
+  {k:'cash', name:'Cash on hand', f:'usd', dir:1, in:'amt', scale:true, bmt:R => 'Plan low point ' + money(R.cash[R.low]) + ', ' + qLong(R.low), note:'Confirm today’s balance with Cristina.'},
+  {k:'runway', name:'Runway', f:'mo', dir:1, drv:true, bmt:'18 to 24 months after a raise', note:'Cash on hand over monthly net burn.'},
   {sec:'Spend, monthly'},
-  {k:'lead', name:'CRO', f:'usd', dir:-1, in:'amt', band:0.1, bmt:'Base plus variable at plan', note:''},
-  {k:'cs', name:'Customer success', f:'usd', dir:-1, in:'amt', band:0.1, bmt:'CSM per 30 families above 30; full-time Head of CS at 40', note:''},
-  {k:'mkt', name:'Marketing', f:'usd', dir:-1, in:'amt', band:0.1, bmt:'Marketer at $1.5M license ARR', note:''},
-  {k:'sales', name:'Sales and channels', f:'usd', dir:-1, in:'amt', band:0.1, bmt:'AEs to quota; partner manager at $2M', note:'Includes tools and referral fees.'},
-  {k:'gtmTot', name:'Total GTM spend', f:'usd', dir:-1, drv:true, band:0.1, bmt:'', note:''},
-  {k:'rd', name:'Engineering and design', f:'usd', dir:-1, in:'amt', band:0.1, bmt:'', note:''},
-  {k:'cogs', name:'COGS', f:'usd', dir:-1, in:'amt', band:0.1, bmt:'', note:''},
-  {k:'ga', name:'Management, overhead and G&A', f:'usd', dir:-1, in:'amt', band:0.1, bmt:'', note:'CEO, CTO, EA, compliance, benefits, finance.'},
-  {k:'spend', name:'Total monthly spend', f:'usd', dir:-1, drv:true, band:0.1, bmt:'', note:''}
+  {k:'lead', name:'CRO', f:'usd', dir:-1, in:'amt', band:0.1, spend:true, bmt:'Base plus variable at plan', note:''},
+  {k:'cs', name:'Customer success', f:'usd', dir:-1, in:'amt', band:0.1, spend:true, bmt:'CSM per 30 families above 30; full-time Head of CS at 40', note:''},
+  {k:'mkt', name:'Marketing', f:'usd', dir:-1, in:'amt', band:0.1, spend:true, bmt:'Marketer at $1.5M license ARR', note:''},
+  {k:'sales', name:'Sales and channels', f:'usd', dir:-1, in:'amt', band:0.1, spend:true, bmt:'AEs on families-signed gates; partner manager at $2M', note:'Includes tools and referral fees.'},
+  {k:'gtmTot', name:'Total GTM spend', f:'usd', dir:-1, drv:true, band:0.1, spend:true, bmt:'', note:''},
+  {k:'rd', name:'Engineering and design', f:'usd', dir:-1, in:'amt', band:0.1, spend:true, bmt:'', note:''},
+  {k:'cogs', name:'COGS', f:'usd', dir:-1, in:'amt', band:0.1, spend:true, bmt:'', note:''},
+  {k:'ga', name:'Management, overhead and G&A', f:'usd', dir:-1, in:'amt', band:0.1, spend:true, bmt:'', note:'CEO, CTO, Chief of Staff, analyst, benefits.'},
+  {k:'spend', name:'Total monthly spend', f:'usd', dir:-1, drv:true, band:0.1, spend:true, bmt:'', note:''}
 ];
 function score(cur, tgt, dir, band = 0.2){
   if (blank(cur) || blank(tgt)) return '';
@@ -872,38 +932,69 @@ function score(cur, tgt, dir, band = 0.2){
   if (dir > 0){ if (cur >= tgt) return 'g'; return cur >= tgt*(1 - band) ? 'a' : 'r'; }
   if (cur <= tgt) return 'g'; return cur <= tgt*(1 + band) ? 'a' : 'r';
 }
-const dot = s => s ? `<i class="dot ${s}" title="${{g:'On or ahead', a:'Within range', r:'Off target'}[s]}"></i>` : '<span class="tna">TBD</span>';
+const dot = s => s ? `<i class="dot ${s}" title="${{g:'Top quartile or on target', a:'Median to top quartile, or within range', r:'Below median, or off target'}[s]}"></i>` : '<span class="tna">TBD</span>';
+/* Context for every amber or red: expected (today vs a future plan point), a timing artifact, or a real gap, and what would move it */
+const UNIT = ['gm','cac','ltv','ltvcac','payback','burnMult','gtmPer','burn','runway','rdPct','engFam'];
+function context(m, s, ps, cur, P, R, c){
+  const out = [], pre = [], famNow = num(state.cur.fam), cq = qLabel(c);
+  if (s === 'a' || s === 'r'){
+    if (m.scale) out.push(`<b>Expected.</b> Today against the plan at ${cq}, not a like-for-like gap.`);
+    else if (UNIT.includes(m.k) && famNow < 10) out.push(`<b>Expected.</b> With ${famNow} paying ${famNow === 1 ? 'family' : 'families'}, fixed platform and team costs swamp this ratio. It means something from about 10 families live.`);
+    else if (m.k === 'acv') out.push(`<b>Real gap.</b> Today ${money(cur)} a family against ${money(P.acv)} in the plan. Moves with the land price (Rafferty is at $56K; the land package is $75K) or a lower-priced mix in the plan.`);
+    else if (m.k === 'cogs') out.push('<b>Timing.</b> The plan books annual prepaid tools and audits in Q1 and Q2, so a single month runs light or heavy against the quarterly average.');
+    else if (m.k === 'rd') out.push('<b>Check like-for-like.</b> The plan counts the CTO in management and UI/UX at 65%. Confirm with Cristina what today’s engineering figure includes before reading this as a gap.');
+    else if (m.spend) out.push(`<b>Check like-for-like.</b> Today’s run rate against the plan’s average month in ${cq}.`);
+    else if (m.k === 'grr' || m.k === 'nrr') out.push('<b>Not yet measurable.</b> No renewal has happened; the first is Rafferty in October 2027.');
+  }
+  const nToday = out.length; if (ps === 'a' || ps === 'r'){ const b = bmFor(m.bmk, P), early = c < 8;
+    if (m.k === 'grr'){ const need = (1 - Math.pow(b.med/100, 1/4))*100; out.push(`<b>Real gap in the plan.</b> ${num(state.px.churnQ)}% churn a quarter gives ${Math.round(P.grr*10)/10}% a year. ${need.toFixed(2)}% a quarter reaches the ${b.med}% median; over $250K ACV, families renew at 95%.`); }
+    else if (m.k === 'nrr'){ const need = (b.top/P.grr - 1)*100; const cq2 = (1 - Math.pow(b.top/100/(1 + R.g), 1/4))*100; out.push(`<b>Real gap in the plan.</b> Top quartile (${b.top}%) needs churn of about ${cq2.toFixed(1)}% a quarter at ${Math.round(R.g*100)}% growth per family, or about ${Math.round(need)}% growth per family at today’s churn. Cross-sell of the Financial and Family modules is the lever.`); }
+    else if (m.k === 'gm') out.push(early ? '<b>Expected early.</b> The existing CS team and fixed hosting carry few families in the first two years. Margin rises as families per CSM grow.' : '<b>Real gap.</b> Customer Success cost per family is the driver: more families per CSM or a higher managed services pack price.');
+    else if (m.k === 'payback' || m.k === 'ltvcac') out.push(early ? '<b>Expected early.</b> Sales hires and marketing land ahead of the families they will close.' : '<b>Real gap.</b> Moves with price per family, partner-sourced deals (no AE cost) and AE productivity.');
+    else if (m.k === 'burnMult') out.push(early ? '<b>Expected early.</b> The team and platform are built ahead of revenue; investors judge the trend, which falls fast here.' : '<b>Real gap.</b> Net burn is high against the ARR it adds.');
+    else if (m.k === 'growth') out.push('<b>Real gap.</b> Growth is below the median for companies this size.');
+    else if (m.k === 'rdPct') out.push(early ? '<b>Not meaningful yet.</b> Revenue is too small for a percentage to mean anything before about $5M ARR.' : `<b>Under-investment risk.</b> Engineering and design at ${Math.round(P.rdPct)}% of revenue against a ${b.med}% median. Rafferty and Ian will ask whether the product can keep up with the families signed.`);
+  }
+  if (nToday && out.length > nToday){ out[0] = 'Today: ' + out[0]; out[nToday] = 'Plan: ' + out[nToday]; }
+  return out.join('<br>');
+}
 OUT.dash = R => {
   const c = state.checkpoint, P = planAt(R, c), D = curDerived();
   P.gtmTot = P.lead + P.cs + P.mkt + P.sales; P.spend = P.gtmTot + P.rd + P.cogs + P.ga;
-  let h = `<thead><tr><th>Metric</th><th class="num">Current state</th><th class="num">Target, ${qLabel(c)}</th><th>Score</th><th>Industry benchmark</th><th>Plan check</th><th>Notes</th></tr></thead><tbody>`;
+  let h = `<thead><tr><th>Metric</th><th class="num">Current state</th><th class="num">Plan, ${qLabel(c)}</th><th>Score</th><th>Benchmark</th><th>Plan check</th><th>Why, and what moves it</th></tr></thead><tbody>`;
   METRICS.forEach(m => {
     if (m.sec){ h += `<tr class="sechd"><td colspan="7">${m.sec}</td></tr>`; return; }
-    const cur = m.drv ? D[m.k] : (blank(state.cur[m.k]) ? '' : num(state.cur[m.k])), tgt = P[m.k];
-    const curCell = m.drv ? `<td class="num drv">${F[m.f](cur) || '<span class="tna">TBD</span>'}</td>`
+    const cur = m.plan ? '' : m.drv ? D[m.k] : (blank(state.cur[m.k]) ? '' : num(state.cur[m.k])), tgt = P[m.k];
+    const curCell = m.plan ? '<td class="num drv"><span class="tna">Plan only</span></td>' : m.drv ? `<td class="num drv">${F[m.f](cur) || '<span class="tna">TBD</span>'}</td>`
       : `<td class="num cur">${m.in === 'amt' ? amt('cur.' + m.k, m.name + ', current') : inp('cur.' + m.k, state.cur[m.k], 'number', 'step="any" placeholder="TBD" aria-label="' + esc(m.name) + ', current"')}</td>`;
-    const pc = m.bm && !blank(tgt) && tgt !== Infinity ? dot(m.bm(tgt)) : '';
-    h += `<tr><td class="mname">${esc(m.name)}</td>${curCell}<td class="num">${tgt === Infinity ? 'Cash positive' : m.k === 'burn' && tgt < 0 ? 'Profitable' : F[m.f](tgt)}</td><td>${dot(score(cur, tgt === Infinity ? '' : tgt, m.dir, m.band))}</td><td class="bm">${esc(typeof m.bmt === 'function' ? m.bmt(R) : m.bmt)}</td><td>${pc}</td><td class="note">${esc(m.note)}</td></tr>`;
+    const b = m.bmk ? bmFor(m.bmk, P) : null, ps = b && !blank(tgt) && tgt !== Infinity ? bmScore(tgt, b) : '';
+    const s = m.plan ? '' : score(cur, tgt === Infinity ? '' : tgt, m.dir, m.band);
+    const bmCell = b ? `<b>${esc(bmText(b))}</b>${b.band ? ', ' + esc(b.band) : ''}<div class="src">${esc(b.src)}</div>` : esc(typeof m.bmt === 'function' ? m.bmt(R) : m.bmt || '');
+    const ctx = context(m, s, ps, cur, P, R, c);
+    h += `<tr><td class="mname">${esc(m.name)}</td>${curCell}<td class="num">${m.k === 'growth' && blank(tgt) ? '<span class="tna">From 1 family</span>' : tgt === Infinity ? 'Cash positive' : m.k === 'burn' && tgt < 0 ? 'Profitable' : F[m.f](tgt)}</td><td>${m.plan ? '' : dot(s)}</td><td class="bm">${bmCell}</td><td>${b && ps ? dot(ps) : ''}</td><td class="note">${ctx ? ctx + (m.note ? '<div class="src">' + esc(m.note) + '</div>' : '') : esc(m.note)}</td></tr>`;
   });
   return h + '</tbody>';
 };
-OUT.effYear = R => { const P = YRS.map(y => planAt(R, y.t)); const d = (v, g, a, hi) => dot(hi ? (v >= g ? 'g' : v >= a ? 'a' : 'r') : (v <= g ? 'g' : v <= a ? 'a' : 'r'));
-  const mix = (fn) => YRS.map(y => fn(y)/SY(R.rev, y)*100);
-  const rd = mix(y => SY(R.opEng, y) + SY(R.grp['Product design'], y)), ga = mix(y => SY(R.grp.Management, y) - SY(R.croPay, y) + SY(R.grp.Overhead, y) + SY(R.benefits, y) + SY(R.opGA, y)), smx = mix(y => SY(R.byFn.Sales, y) + SY(R.byFn.Marketing, y) + SY(R.croPay, y)), eb = mix(y => SY(R.ebitda, y));
-  const rows = [['ARR growth', YRS.map(y => { const a0 = y.y ? R.arr[y.f - 1] : R.F0*R.P; return y.y ? (R.arr[y.t]/a0 - 1)*100 : ''; }), v => v === '' ? '' : F.pct(v), v => v === '' ? '' : d(v, 100, 60, 1)],
-    ['Net revenue retention', P.map(p => p.nrr), F.pct, v => d(v, 105, 100, 1)], ['Gross margin', P.map(p => p.gm), F.pct, v => d(v, 70, 60, 1)],
-    ['CAC payback', P.map(p => p.payback), F.mo, v => d(v, 18, 30)], ['LTV:CAC', P.map(p => p.ltvcac), F.x, v => d(v, 3, 1.5, 1)],
-    ['Burn multiple', P.map(p => p.burnMult), v => v ? F.x(v) : 'Profitable', v => d(v, 2, 3)], ['GTM cost per $1 of new ARR', P.map(p => p.gtmPer), F.dper, v => d(v, 1.63, 2.2)],
-    ['Sales and marketing, % of revenue', smx, F.pct, () => ''], ['Engineering and design, % of revenue', rd, F.pct, (v, k) => k < 2 ? '' : d(v, 20, 12, 1)],
-    ['Management, overhead and G&A, % of revenue', ga, F.pct, (v, k) => k < 2 ? '' : d(v, 10, 6, 1)], ['EBITDA margin', eb, F.pct, () => '']];
-  return `<table class="eff"><thead><tr><th>Metric</th>${YRS.map(y => `<th class="num">${y.label}</th><th></th>`).join('')}</tr></thead><tbody>${rows.map(([n, vals, f, s]) => `<tr><td>${n}</td>${vals.map((v, k) => `<td class="num">${f(v)}</td><td class="dc">${s(v, k)}</td>`).join('')}</tr>`).join('')}
-  <tr><td colspan="11" class="sm" style="white-space:normal">Engineering and overhead dots are shown from 2029, when the cost base should look like a scaled company. Low percentages there read as under-investment, not efficiency.</td></tr></tbody></table>`; };
-OUT.metricsCall = R => { const P = planAt(R, state.checkpoint); const w = [];
-  if (P.payback > 18) w.push(`CAC payback of ${Math.round(P.payback)} months`);
-  if (P.ltvcac < 3) w.push(`LTV:CAC of ${P.ltvcac.toFixed(1)}x`);
-  if (P.nrr < 105) w.push(`NRR of ${Math.round(P.nrr)}%`);
-  if (P.burnMult > 2) w.push(`a burn multiple of ${P.burnMult.toFixed(1)}x`);
-  return w.length ? `<div class="callout">At ${qLong(state.checkpoint)}, the plan sits outside benchmark on ${w.join(', ').replace(/, ([^,]*)$/, ' and $1')}. Expect Rafferty to ask about these.</div>` : `<div class="callout ok">At ${qLong(state.checkpoint)}, the plan meets the efficiency benchmarks shown.</div>`; };
+OUT.effYear = R => { const P = YRS.map(y => planAt(R, y.t));
+  const rows = [['ARR growth', 'growth', p => p.growth], ['Net revenue retention', 'nrr', p => p.nrr], ['Gross revenue retention', 'grr', p => p.grr], ['Gross margin (CS in cost of revenue)', 'gm', p => p.gm],
+    ['CAC payback', 'payback', p => p.payback], ['LTV:CAC', 'ltvcac', p => p.ltvcac], ['Burn multiple', 'burnMult', p => p.burnMult],
+    ['Sales and marketing, % of revenue', 'smPct', p => p.smPct], ['Customer Success, % of revenue', 'csPct', p => p.csPct], ['Engineering and design, % of revenue', 'rdPct', p => p.rdPct, 2],
+    ['Management, overhead and G&A, % of revenue', 'gaPct', p => p.gaPct, 2], ['Engineering and design per live family', null, p => p.engFam], ['EBITDA margin', null, (p, y) => SY(R.ebitda, y)/SY(R.rev, y)*100]];
+  const fmt = (k, v) => k === 'burnMult' ? (v ? F.x(v) : 'Profitable') : k === 'payback' ? F.mo(v) : k === 'ltvcac' ? F.x(v) : k === null && v > 1000 ? money(v) : F.pct(v);
+  return `<table class="eff"><thead><tr><th>Metric</th>${YRS.map(y => `<th class="num">${y.label}</th><th></th>`).join('')}<th>Benchmark</th></tr></thead><tbody>${rows.map(([n, k, fn, from]) => {
+    const bms = P.map(p => k ? bmFor(k, p) : null);
+    const cells = YRS.map((y, i) => { const v = fn(P[i], y), b = bms[i]; const sc = b && (from == null || i >= from) && !(k === 'burnMult' && !v) ? bmScore(v, b) : (k === 'burnMult' && !v ? 'g' : '');
+      return `<td class="num">${fmt(k, v)}</td><td class="dc">${sc ? dot(sc) : ''}</td>`; }).join('');
+    const bt = k === 'growth' ? 'Steps up with ARR: top quartile 100% under $1M, 48% at $1M to $3M, 39% at $3M to $5M, 35% at $5M to $10M, 39% at $10M to $20M, 31% over $20M' : bms[0] ? bmText(bms[0]) : '';
+    return `<tr><td>${n}</td>${cells}<td class="bm">${esc(bt)}</td></tr>`; }).join('')}
+  <tr><td colspan="12" class="sm" style="white-space:normal">Green: top quartile. Amber: median to top quartile. Red: below the median. Engineering and G&amp;A have a median only: engineering below the median reads as under-investment, G&amp;A above it as overhead to explain. Both are dotted from 2029, when revenue is large enough for a percentage to mean anything. Burn multiple shows Profitable once net income is positive.</td></tr></tbody></table>`; };
+OUT.metricsCall = R => { const c = state.checkpoint, P = planAt(R, c), r = [], a = [];
+  ['growth','nrr','grr','gm','payback','ltvcac','burnMult'].forEach(k => { const b = bmFor(k, P), v = P[k]; if (k === 'burnMult' && !v) return; const s = bmScore(v, b);
+    const t = `${{growth:'ARR growth', nrr:'NRR', grr:'gross retention', gm:'gross margin', payback:'CAC payback', ltvcac:'LTV:CAC', burnMult:'burn multiple'}[k]} (${F[b.f](v)} against a ${F[b.f](b.med)} median)`;
+    if (s === 'r') r.push(t); else if (s === 'a') a.push(t); });
+  const j = w => w.join(', ').replace(/, ([^,]*)$/, ' and $1');
+  if (!r.length && !a.length) return `<div class="callout ok">At ${qLong(c)}, the plan is top quartile on every scored benchmark.</div>`;
+  return `<div class="callout">At ${qLong(c)}, ${r.length ? 'the plan is below the median on ' + j(r) + '. ' : ''}${a.length ? (r.length ? 'Between median and top quartile: ' : 'The plan sits between median and top quartile on ') + j(a) + '.' : ''} The last column says which are expected at this stage and which are real gaps.</div>`; };
 
 /* ===== tracking ===== */
 function trackRows(){ const b = state.baseline; if (!b) return []; const keys = Object.keys(state.actuals).map(Number).filter(k => { const a = state.actuals[k]; return a && (a.nf !== '' || a.arr !== '' || a.cash !== ''); });
